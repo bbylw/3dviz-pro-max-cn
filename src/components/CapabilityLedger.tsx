@@ -228,26 +228,46 @@ export default function CapabilityLedger() {
 
             {current.id === "styles" ? (
               <div className="styles-panel">
-                {namedStyles.map((style) => (
+                {namedStyles.map((style, index) => (
                   <article key={style.id} className="style-board">
-                    <div className="style-board__strip" aria-hidden="true">
+                    <div className="style-board__palette" aria-hidden="true">
                       {style.swatch.map((hex) => (
-                        <i key={hex} style={{ background: hex }} />
+                        <i key={hex} style={{ background: hex }}>
+                          <b style={{ color: inkOn(hex) }}>{hex}</b>
+                        </i>
                       ))}
                     </div>
                     <div className="style-board__content">
                       <div className="style-board__head">
-                        <h4>{style.label}</h4>
-                        <small>{style.id}</small>
-                      </div>
-                      <div className="style-board__specs">
-                        <span>
-                          {style.toneMapping} · 曝光 {style.exposure}
+                        <span className="style-board__no">
+                          {String(index + 1).padStart(2, "0")}
                         </span>
-                        <span>FOV {style.fov}</span>
-                        <span>雾：{style.fog}</span>
+                        <h4>{style.label}</h4>
+                        <small>{style.en}</small>
                       </div>
-                      <p>{style.note}</p>
+                      <p className="style-board__note">{style.note}</p>
+                      <dl className="style-board__specs">
+                        <div>
+                          <dt>色调映射</dt>
+                          <dd>{style.toneMapping}</dd>
+                        </div>
+                        <div>
+                          <dt>曝光</dt>
+                          <dd>{style.exposure}</dd>
+                        </div>
+                        <div>
+                          <dt>FOV</dt>
+                          <dd>{style.fov}</dd>
+                        </div>
+                        <div className="is-wide">
+                          <dt>雾</dt>
+                          <dd>{style.fog}</dd>
+                        </div>
+                        <div className="is-wide">
+                          <dt>后期</dt>
+                          <dd>{style.post}</dd>
+                        </div>
+                      </dl>
                     </div>
                   </article>
                 ))}
@@ -262,4 +282,10 @@ export default function CapabilityLedger() {
       </div>
     </section>
   );
+}
+
+function inkOn(hex: string) {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "rgba(23, 21, 18, 0.78)" : "rgba(255, 255, 255, 0.9)";
 }
