@@ -29,32 +29,32 @@ export default function Footer() {
             <div>
               <h4>UPSTREAM</h4>
               <a href={UPSTREAM_REPO} target="_blank" rel="noreferrer">
-                GitHub 仓库 ↗
+                GitHub 仓库
               </a>
               <a href={UPSTREAM_SITE} target="_blank" rel="noreferrer">
-                3dviz.dev 英文原站 ↗
+                3dviz.dev 英文原站
               </a>
               <a href={upstreamFile("examples/README.md")} target="_blank" rel="noreferrer">
-                37 个可运行研究 ↗
+                37 个可运行研究
               </a>
               <a href={upstreamFile("docs/demos/README.md")} target="_blank" rel="noreferrer">
-                21 帧真实 GPU 捕获 ↗
+                21 帧真实 GPU 捕获
               </a>
               <a
                 href={upstreamFile("evals/skill-behavior/before-after-2026-09/README.md")}
                 target="_blank"
                 rel="noreferrer"
               >
-                前后对照评测 ↗
+                前后对照评测
               </a>
               <a href={upstreamFile("docs/installation.md")} target="_blank" rel="noreferrer">
-                安装与排障 ↗
+                安装与排障
               </a>
               <a href={upstreamFile("docs/compatibility.md")} target="_blank" rel="noreferrer">
-                兼容性矩阵 ↗
+                兼容性矩阵
               </a>
               <a href={upstreamFile("LICENSE")} target="_blank" rel="noreferrer">
-                MIT 许可 ↗
+                MIT 许可
               </a>
             </div>
             <div>

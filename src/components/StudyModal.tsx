@@ -67,7 +67,7 @@ export default function StudyModal({ study, onClose }: StudyModalProps) {
                 rel="noreferrer"
                 className="study-modal__link"
               >
-                在 3dviz.dev 打开 ↗
+                在 3dviz.dev 打开
               </a>
               <button
                 type="button"
@@ -152,7 +152,7 @@ export default function StudyModal({ study, onClose }: StudyModalProps) {
                 rel="noreferrer"
                 className="study-modal__ghost"
               >
-                查看生成提示词与限制 (GitHub) ↗
+                查看生成提示词与限制 (GitHub)
               </a>
             </div>
           </div>

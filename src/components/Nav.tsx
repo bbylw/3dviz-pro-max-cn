@@ -225,10 +225,10 @@ export default function Nav({ pass, onPassChange, heroLook }: NavProps) {
             </dl>
             <div className="index__links">
               <a className="index__source" href={UPSTREAM_REPO} target="_blank" rel="noreferrer">
-                GITHUB ↗
+                GITHUB
               </a>
               <a className="index__source" href={UPSTREAM_SITE} target="_blank" rel="noreferrer">
-                3DVIZ.DEV ↗
+                3DVIZ.DEV
               </a>
             </div>
           </aside>

@@ -63,7 +63,7 @@ export default function PromptLab() {
             target="_blank"
             rel="noreferrer"
           >
-            上游 prompt-gallery.md ↗
+            上游 prompt-gallery.md
           </a>
         </div>
 

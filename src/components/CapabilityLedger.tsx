@@ -123,7 +123,7 @@ export default function CapabilityLedger() {
               target="_blank"
               rel="noreferrer"
             >
-              浏览上游 {current.label} 原始目录 ↗
+              浏览上游 {current.label} 原始目录
             </a>
           </div>
 

@@ -283,7 +283,7 @@ export default function Manifesto() {
           {evidenceLedger.map((item) => (
             <a key={item.label} href={item.href} target="_blank" rel="noreferrer">
               <strong>{item.value}</strong>
-              <span className="evidence-ledger__label">{item.label} ↗</span>
+              <span className="evidence-ledger__label">{item.label}</span>
               <span className="evidence-ledger__note">{item.note}</span>
             </a>
           ))}

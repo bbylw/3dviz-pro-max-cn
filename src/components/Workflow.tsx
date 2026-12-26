@@ -295,7 +295,7 @@ export default function Workflow() {
                 ← 上一步
               </button>
               <button type="button" onClick={() => setActiveIndex((i) => (i + 1) % steps.length)}>
-                下一步 →
+                下一步
               </button>
             </div>
           </div>
@@ -319,7 +319,7 @@ export default function Workflow() {
                 target="_blank"
                 rel="noreferrer"
               >
-                {current.docRef} ↗
+                {current.docRef}
               </a>
             ) : null}
           </div>

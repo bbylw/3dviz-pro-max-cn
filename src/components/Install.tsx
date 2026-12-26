@@ -91,7 +91,7 @@ export default function Install() {
           <div className="terminal__foot">
             <span>3DVIZ · INSTALL · {current.en}</span>
             <a href={upstreamFile("docs/installation.md")} target="_blank" rel="noreferrer">
-              完整安装文档 ↗
+              完整安装文档
             </a>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function Install() {
               <h3>真实兼容性账本</h3>
             </div>
             <a href={upstreamFile("docs/compatibility.md")} target="_blank" rel="noreferrer">
-              查看 docs/compatibility.md ↗
+              查看 docs/compatibility.md
             </a>
           </div>
 

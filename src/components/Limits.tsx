@@ -91,7 +91,7 @@ export default function Limits() {
               target="_blank"
               rel="noreferrer"
             >
-              阅读完整评测报告 ↗
+              阅读完整评测报告
             </a>
           </div>
 

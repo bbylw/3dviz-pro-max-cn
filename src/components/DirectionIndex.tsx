@@ -139,7 +139,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
                       className="atlas__study-chip"
                       onClick={() => onOpenStudy(study.id)}
                     >
-                      {study.titleZh} ↗
+                      {study.titleZh}
                     </button>
                   ))}
                 </div>
@@ -266,7 +266,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
             匹配 {filtered.length} / 24 · 当前 {current.index}
           </span>
           <button type="button" onClick={() => stepDirection(1)} aria-label="下一个方向">
-            下一个 →
+            下一个
           </button>
         </div>
 

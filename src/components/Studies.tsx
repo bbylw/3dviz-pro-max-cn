@@ -166,7 +166,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                 target="_blank"
                 rel="noreferrer"
               >
-                阅读全部提示词 ↗
+                阅读全部提示词
               </a>
             </div>
 
@@ -210,7 +210,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                         loading="lazy"
                       />
                       <span className="study-card__pill" aria-hidden="true">
-                        打开 3D ↗
+                        打开 3D
                       </span>
                       {study.bodyParts3d ? (
                         <span className="study-card__license">BodyParts3D</span>
@@ -233,7 +233,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                           查看研究
                         </button>
                         <a href={study.docUrl} target="_blank" rel="noreferrer">
-                          提示词与限制 ↗
+                          提示词与限制
                         </a>
                       </div>
                     </div>
@@ -281,7 +281,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                 target="_blank"
                 rel="noreferrer"
               >
-                捕获日志与 SHA-256 ↗
+                捕获日志与 SHA-256
               </a>
             </div>
 
@@ -329,7 +329,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                     className="specimen__open-btn"
                     onClick={(event) => onOpenFrame(visibleFrames, safeIdx, event.currentTarget)}
                   >
-                    全屏检视 ↗
+                    全屏检视
                   </button>
                 </div>
                 {currentFrame.note ? (

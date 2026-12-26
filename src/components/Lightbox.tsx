@@ -80,7 +80,7 @@ export default function Lightbox({ frames, index, onChangeIndex, onClose }: Ligh
                 onClick={() => onChangeIndex((index + 1) % frames.length)}
                 aria-label="下一帧"
               >
-                下一帧 →
+                下一帧
               </button>
               <button
                 type="button"
@@ -121,7 +121,7 @@ export default function Lightbox({ frames, index, onChangeIndex, onClose }: Ligh
                 target="_blank"
                 rel="noreferrer"
               >
-                查阅 showcase-log.json ↗
+                查阅 showcase-log.json
               </a>
             </p>
           </div>
