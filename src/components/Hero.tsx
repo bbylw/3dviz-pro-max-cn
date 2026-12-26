@@ -1,11 +1,6 @@
+import { heroSpecs } from "../data/site";
 import { useReducedMotion } from "../hooks/useMotion";
 import HeroScene from "./HeroScene";
-
-const specs = [
-  { value: "24", label: "方向" },
-  { value: "223", label: "配方" },
-  { value: "21", label: "真实帧" },
-];
 
 export default function Hero() {
   const reducedMotion = useReducedMotion();
@@ -19,7 +14,7 @@ export default function Hero() {
         <HeroScene reducedMotion={reducedMotion} />
         <div className="hero__stage-label">
           <span>SPECIMEN 001</span>
-          <span>FLOATING FIELD / LIVE WEBGL</span>
+          <span>DRAG ORBIT · CTRL+WHEEL ZOOM</span>
         </div>
         <span className="hero__vertical" aria-hidden="true">
           TERRAIN · MASS · LIGHT · EVIDENCE
@@ -51,13 +46,13 @@ export default function Hero() {
 
         <div className="hero__bottom">
           <p className="hero__lede">
-            给 Claude Code 与 Codex 的空间智能。
+            给 Claude Code 与 Codex 的创意 3D 可视化技能。
             <br />
-            先推理对象，再选择表征；让场景的结构、行为与证据对得上。
+            先推理对象，再选择表征；让结构、行为与真实帧对得上。
           </p>
           <div className="hero__actions">
-            <a className="button button--solid" href="#process">
-              看它如何工作
+            <a className="button button--solid" href="#studies">
+              探索 37 个研究
             </a>
             <a className="button button--ghost" href="#deploy">
               安装技能
@@ -68,8 +63,8 @@ export default function Hero() {
 
       <div className="hero__foot">
         <div className="hero__specs">
-          {specs.map((item) => (
-            <div key={item.label}>
+          {heroSpecs.map((item) => (
+            <div key={item.en}>
               <strong>{item.value}</strong>
               <span>{item.label}</span>
             </div>

@@ -1,3 +1,5 @@
+import { evidenceLedger } from "../data/site";
+
 const principles = [
   {
     index: "01",
@@ -36,13 +38,13 @@ function ObjectAxes() {
         strokeOpacity=".75"
       />
       <path d="M160 24v18M160 278v18M24 160h18M278 160h18" stroke="currentColor" />
-      <text x="168" y="22" fill="currentColor" fontSize="9" fontFamily="monospace">
+      <text x="168" y="22" fill="currentColor" fontSize="11" fontFamily="monospace">
         Y
       </text>
-      <text x="286" y="164" fill="currentColor" fontSize="9" fontFamily="monospace">
+      <text x="286" y="164" fill="currentColor" fontSize="11" fontFamily="monospace">
         X
       </text>
-      <text x="168" y="306" fill="currentColor" fontSize="9" fontFamily="monospace">
+      <text x="168" y="306" fill="currentColor" fontSize="11" fontFamily="monospace">
         Z
       </text>
       <circle cx="160" cy="160" r="4" fill="var(--copper)" />
@@ -93,6 +95,16 @@ export default function Manifesto() {
               </div>
               <p>{principle.body}</p>
             </article>
+          ))}
+        </div>
+
+        <div className="evidence-ledger" aria-label="可核对证据账本">
+          {evidenceLedger.map((item) => (
+            <a key={item.label} href={item.href} target="_blank" rel="noreferrer">
+              <strong>{item.value}</strong>
+              <span className="evidence-ledger__label">{item.label} ↗</span>
+              <span className="evidence-ledger__note">{item.note}</span>
+            </a>
           ))}
         </div>
       </div>

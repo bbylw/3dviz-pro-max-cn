@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { chapters } from "../data/chapters";
+import { UPSTREAM_REPO, UPSTREAM_SITE } from "../data/site";
 import Mark from "./Mark";
 
 export default function Nav() {
@@ -164,7 +165,7 @@ export default function Nav() {
               <br />
               先成立。
             </p>
-            <dl>
+            <dl className="index__stats">
               <div>
                 <dt>DIRECTIONS</dt>
                 <dd>24</dd>
@@ -174,18 +175,22 @@ export default function Nav() {
                 <dd>223</dd>
               </div>
               <div>
-                <dt>CAPTURES</dt>
-                <dd>21</dd>
+                <dt>KNOWLEDGE</dt>
+                <dd>440</dd>
+              </div>
+              <div>
+                <dt>STUDIES</dt>
+                <dd>37</dd>
               </div>
             </dl>
-            <a
-              className="index__source"
-              href="https://github.com/viettranx/3dviz-pro-max"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GITHUB / SOURCE
-            </a>
+            <div className="index__links">
+              <a className="index__source" href={UPSTREAM_REPO} target="_blank" rel="noreferrer">
+                GITHUB / SOURCE ↗
+              </a>
+              <a className="index__source" href={UPSTREAM_SITE} target="_blank" rel="noreferrer">
+                3DVIZ.DEV / EN ↗
+              </a>
+            </div>
           </aside>
         </div>
         <div className="index__bottom">

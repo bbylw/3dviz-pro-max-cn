@@ -1,27 +1,60 @@
-import { useState, type KeyboardEvent } from "react";
-import { directions } from "../data/site";
+import { useMemo, useState, type KeyboardEvent } from "react";
+import { exampleStudyById } from "../data/examples";
+import { directionClusters, directions, type DirectionCluster } from "../data/site";
 
-const ticks = Array.from({ length: 24 }, (_, index) => index);
+type DirectionIndexProps = {
+  onOpenStudy: (studyId: string) => void;
+};
 
-export default function DirectionIndex() {
-  const [active, setActive] = useState(0);
-  const current = directions[active];
-  const angle = active * 15;
+export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
+  const [activeId, setActiveId] = useState(directions[0].id);
+  const [cluster, setCluster] = useState<"all" | DirectionCluster>("all");
+  const [query, setQuery] = useState("");
 
-  function go(direction: number) {
-    setActive((value) => (value + direction + directions.length) % directions.length);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return directions.filter((item) => {
+      if (cluster !== "all" && item.cluster !== cluster) return false;
+      if (!q) return true;
+      return (
+        item.zh.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q) ||
+        item.invariant.toLowerCase().includes(q) ||
+        item.subjects.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [cluster, query]);
+
+  const current = filtered.find((d) => d.id === activeId) ?? filtered[0] ?? directions[0];
+  const currentIndex = directions.findIndex((d) => d.id === current.id);
+  const angle = currentIndex * 15;
+
+  function stepDirection(delta: number) {
+    const pool = filtered.length > 0 ? filtered : directions;
+    const pos = Math.max(
+      0,
+      pool.findIndex((d) => d.id === current.id),
+    );
+    const next = pool[(pos + delta + pool.length) % pool.length];
+    setActiveId(next.id);
   }
 
   function onKey(event: KeyboardEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).tagName === "INPUT") return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      go(1);
+      stepDirection(1);
     }
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      go(-1);
+      stepDirection(-1);
     }
   }
+
+  const linkedStudies = current.studyIds
+    .map((id) => exampleStudyById.get(id))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   return (
     <section id="atlas" className="chapter atlas" onKeyDown={onKey}>
@@ -36,31 +69,94 @@ export default function DirectionIndex() {
           <h2>
             二十四个方向，
             <br />
-            一张可漫游的地图。
+            一张可检索的地图。
           </h2>
           <p>
-            从幻想村庄到布洛赫球，从心脏剖面到服务图。每个方向都有自己的对象逻辑、证据标准和常见失败方式。
+            每个方向都标明了表征类型、核心校验红线与关联的可运行研究。支持按大类筛选、关键词搜索，或直接点击罗盘刻度。
           </p>
+        </div>
+
+        <div className="atlas__filters">
+          <div className="filter-pills" role="tablist" aria-label="方向大类筛选">
+            {directionClusters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={cluster === item.id}
+                className={`filter-pill ${cluster === item.id ? "is-active" : ""}`}
+                onClick={() => {
+                  setCluster(item.id);
+                  const first = directions.find((d) => item.id === "all" || d.cluster === item.id);
+                  if (first) setActiveId(first.id);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <label className="atlas__search">
+            <span className="sr-only">搜索方向或主题</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="搜索方向、主题（如：齿轮、心脏、布洛赫）"
+            />
+          </label>
         </div>
 
         <div className="atlas__stage">
           <div className="atlas__content" key={current.id}>
-            <span className="atlas__en">{current.en}</span>
+            <div className="atlas__meta-line">
+              <span className="atlas__en">{current.en}</span>
+              <span className="atlas__kind">{current.kind}型</span>
+            </div>
             <h3>{current.zh}</h3>
             <p className="atlas__summary">{current.summary}</p>
+
+            <div className="atlas__invariant">
+              <span>检验红线 / INVARIANT</span>
+              <p>{current.invariant}</p>
+            </div>
+
             <ul className="atlas__subjects">
               {current.subjects.map((subject) => (
                 <li key={subject}>{subject}</li>
               ))}
             </ul>
+
+            {linkedStudies.length > 0 ? (
+              <div className="atlas__linked">
+                <span>关联可运行研究：</span>
+                <div>
+                  {linkedStudies.map((study) => (
+                    <button
+                      key={study.id}
+                      type="button"
+                      className="atlas__study-chip"
+                      onClick={() => onOpenStudy(study.id)}
+                    >
+                      {study.titleZh} ↗
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="atlas__empty-link">当前仓库尚未附带该方向的独立运行示例。</p>
+            )}
+
             <div className="atlas__stat">
               <strong>{current.count}</strong>
               <span>条配方 / {current.index} OF 24</span>
             </div>
           </div>
 
-          <div className="atlas__instrument" aria-hidden="true">
-            <span className="atlas__big-index">{current.index}</span>
+          <div className="atlas__instrument">
+            <span className="atlas__big-index" aria-hidden="true">
+              {current.index}
+            </span>
             <svg className="atlas__sigil" viewBox="0 0 640 640" fill="none">
               <circle cx="320" cy="320" r="286" stroke="currentColor" strokeOpacity=".12" />
               <circle cx="320" cy="320" r="214" stroke="currentColor" strokeOpacity=".22" />
@@ -72,36 +168,68 @@ export default function DirectionIndex() {
                 stroke="var(--copper)"
                 strokeWidth="1.5"
                 pathLength="100"
-                strokeDasharray={`${((active + 1) / 24) * 100} 100`}
+                strokeDasharray={`${((currentIndex + 1) / 24) * 100} 100`}
                 transform="rotate(-90 320 320)"
               />
-              {ticks.map((tick) => (
-                <line
-                  key={tick}
-                  x1="320"
-                  y1="58"
-                  x2="320"
-                  y2={tick === active ? "88" : "76"}
-                  stroke={tick === active ? "var(--copper)" : "currentColor"}
-                  strokeOpacity={tick === active ? 1 : 0.39}
-                  strokeWidth={tick === active ? 2 : 1}
-                  transform={`rotate(${tick * 15} 320 320)`}
-                />
-              ))}
+              {directions.map((dir, tick) => {
+                const isActive = tick === currentIndex;
+                const matches = filtered.some((f) => f.id === dir.id);
+                return (
+                  <g
+                    key={dir.id}
+                    className="atlas__tick"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${dir.index} ${dir.zh}`}
+                    onClick={() => setActiveId(dir.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveId(dir.id);
+                      }
+                    }}
+                  >
+                    <line
+                      x1="320"
+                      y1="48"
+                      x2="320"
+                      y2={isActive ? "92" : "80"}
+                      stroke={isActive ? "var(--copper)" : "currentColor"}
+                      strokeOpacity={isActive ? 1 : matches ? 0.5 : 0.14}
+                      strokeWidth={isActive ? 3 : 1.5}
+                      transform={`rotate(${tick * 15} 320 320)`}
+                    />
+                    <line
+                      x1="320"
+                      y1="38"
+                      x2="320"
+                      y2="102"
+                      stroke="transparent"
+                      strokeWidth="18"
+                      transform={`rotate(${tick * 15} 320 320)`}
+                    />
+                  </g>
+                );
+              })}
               <g
                 className="atlas__needle"
                 style={{ transform: `rotate(${angle}deg)`, transformOrigin: "320px 320px" }}
               >
-                <path d="M320 320 320 104" stroke="var(--copper)" strokeOpacity=".72" />
+                <path
+                  d="M320 320 320 104"
+                  stroke="var(--copper)"
+                  strokeOpacity=".8"
+                  strokeWidth="1.5"
+                />
                 <circle cx="320" cy="104" r="5" fill="var(--copper)" />
-                <circle cx="320" cy="104" r="12" stroke="var(--copper)" strokeOpacity=".4" />
+                <circle cx="320" cy="104" r="13" stroke="var(--copper)" strokeOpacity=".42" />
               </g>
               <circle cx="320" cy="320" r="4" fill="currentColor" />
-              <path d="M320 30v26M320 584v26M30 320h26M584 320h26" stroke="currentColor" />
-              <text x="330" y="30" fill="currentColor" fontSize="10" fontFamily="monospace">
+              <path d="M320 26v24M320 590v24M26 320h24M590 320h24" stroke="currentColor" />
+              <text x="330" y="28" fill="currentColor" fontSize="11" fontFamily="monospace">
                 N
               </text>
-              <text x="602" y="324" fill="currentColor" fontSize="10" fontFamily="monospace">
+              <text x="602" y="324" fill="currentColor" fontSize="11" fontFamily="monospace">
                 E
               </text>
             </svg>
@@ -109,29 +237,36 @@ export default function DirectionIndex() {
         </div>
 
         <div className="atlas__controls">
-          <button type="button" onClick={() => go(-1)} aria-label="上一个方向">
-            PREV
+          <button type="button" onClick={() => stepDirection(-1)} aria-label="上一个方向">
+            ← PREV
           </button>
-          <span>{String(active + 1).padStart(2, "0")} / 24</span>
-          <button type="button" onClick={() => go(1)} aria-label="下一个方向">
-            NEXT
+          <span>
+            已匹配 {filtered.length} / 24 · 当前 {current.index}
+          </span>
+          <button type="button" onClick={() => stepDirection(1)} aria-label="下一个方向">
+            NEXT →
           </button>
         </div>
 
-        <div className="atlas__rail" role="tablist" aria-label="方向索引">
-          {directions.map((direction, index) => (
-            <button
-              key={direction.id}
-              type="button"
-              role="tab"
-              aria-selected={index === active}
-              aria-label={`${direction.index} ${direction.zh}`}
-              className={index === active ? "is-active" : ""}
-              onClick={() => setActive(index)}
-            >
-              {direction.index}
-            </button>
-          ))}
+        <div className="atlas__grid" role="tablist" aria-label="24 个方向快速索引">
+          {filtered.length > 0 ? (
+            filtered.map((dir) => (
+              <button
+                key={dir.id}
+                type="button"
+                role="tab"
+                aria-selected={dir.id === current.id}
+                className={`atlas__tile ${dir.id === current.id ? "is-active" : ""}`}
+                onClick={() => setActiveId(dir.id)}
+              >
+                <span className="atlas__tile-num">{dir.index}</span>
+                <span className="atlas__tile-name">{dir.zh}</span>
+                <em className="atlas__tile-count">{dir.count}</em>
+              </button>
+            ))
+          ) : (
+            <p className="atlas__no-match">没有匹配的方向，试试“齿轮”、“心脏”或清空搜索。</p>
+          )}
         </div>
       </div>
     </section>

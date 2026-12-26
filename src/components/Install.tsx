@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
-import { installTabs } from "../data/site";
+import { compatibilityRows, installTabs, upstreamFile } from "../data/site";
 import CopyButton from "./CopyButton";
 
 export default function Install() {
@@ -32,8 +32,8 @@ export default function Install() {
             放进你的工作台。
           </h2>
           <p>
-            复制完整的技能目录，不要只复制
-            SKILL.md。安装成功只证明文件夹可读，不证明场景一定能渲染。
+            必须完整复制 <code>skills/3dviz-pro-max/</code> 目录，不要只复制 <code>SKILL.md</code>
+            。安装成功只证明文件夹可读，不证明场景一定能渲染。
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function Install() {
             </div>
             <span className="terminal__status">
               <i aria-hidden="true" />
-              READY
+              LOCAL ONLY
             </span>
           </div>
 
@@ -98,7 +98,33 @@ export default function Install() {
 
           <div className="terminal__foot">
             <span>3DVIZ / INSTALL / {current.en}</span>
-            <span>CLAUDE CODE / CODEX</span>
+            <a href={upstreamFile("docs/installation.md")} target="_blank" rel="noreferrer">
+              完整安装文档 ↗
+            </a>
+          </div>
+        </div>
+
+        <div className="compat-card">
+          <div className="compat-card__head">
+            <div>
+              <span>COMPATIBILITY / 如实标注</span>
+              <h3>真实兼容性矩阵</h3>
+            </div>
+            <a href={upstreamFile("docs/compatibility.md")} target="_blank" rel="noreferrer">
+              查看 docs/compatibility.md ↗
+            </a>
+          </div>
+
+          <div className="compat-list">
+            {compatibilityRows.map((row) => (
+              <div key={row.surface} className="compat-row">
+                <strong className="compat-row__name">{row.surface}</strong>
+                <span className={`compat-badge compat-badge--${row.status.toLowerCase()}`}>
+                  {row.status} · {row.statusLabel}
+                </span>
+                <p>{row.statement}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

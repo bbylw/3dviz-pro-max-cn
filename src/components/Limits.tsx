@@ -1,27 +1,29 @@
+import { evalCaveats, evalRuns, upstreamFile } from "../data/site";
+
 const limits = [
   {
     index: "01",
     title: "不把动画当模拟",
     en: "MOTION IS NOT SIMULATION",
-    body: "齿轮会转、心脏会搏动，并不自动意味着传动比、压力或血流被计算过。",
+    body: "齿轮会转、心脏会搏动，并不自动意味着传动比、压力或血流被计算过。解剖研究明确声明非临床力学模拟。",
   },
   {
     index: "02",
     title: "不把套件等级当上限",
     en: "A KIT TIER IS NOT A CEILING",
-    body: "T0–T4 描述套件管线已经证明到哪里，不是创作的天花板。",
+    body: "22 套蓝图中，README 记载 T2 在 18 套已证，T3 随附 2 项 Blender 烘焙 GLB，T4 随附 0 项。缺某一级不代表不能自建。",
   },
   {
     index: "03",
     title: "不把没看过的帧写成已观察",
     en: "NEVER DESCRIBE AN UNSEEN FRAME",
-    body: "构建成功不等于艺术通过。没有真实捕获，就明确说没有看到。",
+    body: "构建成功不等于艺术通过。缺少 Playwright 时 capture.py 退出 3，必须如实写明未观察到真实画面。",
   },
   {
     index: "04",
     title: "不隐藏覆盖缺口",
     en: "GAPS STAY VISIBLE",
-    body: "缺什么、为什么缺、下一步补什么，都要留下记录。",
+    body: "知识记录是编辑审阅后的写作指导，不是运行时证明。缺什么、为什么缺、下一步补什么，都要留在档案里。",
   },
 ];
 
@@ -64,6 +66,52 @@ export default function Limits() {
               ))}
             </div>
           </div>
+        </div>
+
+        <div className="eval-board">
+          <div className="eval-board__head">
+            <div>
+              <span>EVAL / BEFORE-AFTER-2026-09</span>
+              <h3>受控前后对照评测（30 分制，n=1）</h3>
+            </div>
+            <a
+              href={upstreamFile("evals/skill-behavior/before-after-2026-09/README.md")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              阅读完整评测报告 ↗
+            </a>
+          </div>
+
+          <div className="eval-bars">
+            {evalRuns.map((run) => (
+              <div key={run.id} className={`eval-row ${run.baseline ? "is-baseline" : ""}`}>
+                <div className="eval-row__meta">
+                  <strong>{run.label}</strong>
+                  <span className="eval-row__score">
+                    {run.score} / {run.max}
+                  </span>
+                </div>
+                <div className="eval-row__track" aria-hidden="true">
+                  <i style={{ width: `${(run.score / run.max) * 100}%` }} />
+                </div>
+                <div className="eval-row__foot">
+                  <span>{run.note}</span>
+                  {run.drawCalls ? (
+                    <code className="eval-row__calls">
+                      {run.drawCalls.toLocaleString()} draw calls
+                    </code>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <ul className="eval-caveats">
+            {evalCaveats.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
         </div>
 
         <blockquote className="limits__quote">

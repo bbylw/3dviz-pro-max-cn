@@ -10,20 +10,42 @@ import Manifesto from "./components/Manifesto";
 import Nav from "./components/Nav";
 import PromptLab from "./components/PromptLab";
 import Studies from "./components/Studies";
+import StudyModal from "./components/StudyModal";
 import Workflow from "./components/Workflow";
-import type { Study } from "./data/site";
+import { exampleStudyById, type ExampleStudy } from "./data/examples";
+import type { ShowcaseFrame } from "./data/site";
 
 export default function App() {
-  const [selected, setSelected] = useState<Study | null>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const [selectedStudy, setSelectedStudy] = useState<ExampleStudy | null>(null);
+  const [lightboxFrames, setLightboxFrames] = useState<ShowcaseFrame[]>([]);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
 
-  const openStudy = useCallback((study: Study, button: HTMLButtonElement) => {
+  const openStudy = useCallback((study: ExampleStudy, button: HTMLElement) => {
     opener.current = button;
-    setSelected(study);
+    setSelectedStudy(study);
+  }, []);
+
+  const openStudyById = useCallback((studyId: string) => {
+    const study = exampleStudyById.get(studyId);
+    if (!study) return;
+    opener.current = document.activeElement as HTMLElement | null;
+    setSelectedStudy(study);
   }, []);
 
   const closeStudy = useCallback(() => {
-    setSelected(null);
+    setSelectedStudy(null);
+    opener.current?.focus();
+  }, []);
+
+  const openFrame = useCallback((frames: ShowcaseFrame[], index: number, button: HTMLElement) => {
+    opener.current = button;
+    setLightboxFrames(frames);
+    setLightboxIndex(index);
+  }, []);
+
+  const closeFrame = useCallback(() => {
+    setLightboxIndex(null);
     opener.current?.focus();
   }, []);
 
@@ -38,15 +60,21 @@ export default function App() {
         <Hero />
         <Manifesto />
         <CapabilityLedger />
-        <DirectionIndex />
+        <DirectionIndex onOpenStudy={openStudyById} />
         <Workflow />
-        <Studies onOpen={openStudy} />
+        <Studies onOpenStudy={openStudy} onOpenFrame={openFrame} />
         <PromptLab />
         <Install />
         <Limits />
       </main>
       <Footer />
-      <Lightbox study={selected} onClose={closeStudy} />
+      <StudyModal study={selectedStudy} onClose={closeStudy} />
+      <Lightbox
+        frames={lightboxFrames}
+        index={lightboxIndex}
+        onChangeIndex={setLightboxIndex}
+        onClose={closeFrame}
+      />
     </>
   );
 }

@@ -3,18 +3,19 @@ type MarkProps = {
   title?: string;
 };
 
+const FACES = ["front", "back", "right", "left", "top", "bottom"] as const;
+
 export default function Mark({ className = "", title = "3Dviz Pro Max" }: MarkProps) {
   return (
-    <svg
-      className={`mark ${className}`.trim()}
-      viewBox="0 0 64 64"
-      role="img"
-      aria-label={title}
-      fill="none"
-    >
-      <path d="M32 7 57 21 32 35 7 21Z" fill="currentColor" />
-      <path d="M7 21 32 35v22L7 43Z" fill="currentColor" opacity="0.45" />
-      <path d="M57 21 32 35v22l25-14Z" fill="var(--accent)" />
-    </svg>
+    <span className={`mark-cube ${className}`.trim()} role="img" aria-label={title}>
+      <span className="mark-cube__turn" aria-hidden="true">
+        <span className="mark-cube__box">
+          {FACES.map((face) => (
+            <span key={face} className={`mark-cube__face mark-cube__face--${face}`} />
+          ))}
+          <span className="mark-cube__dot" />
+        </span>
+      </span>
+    </span>
   );
 }
