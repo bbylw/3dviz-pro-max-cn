@@ -2,8 +2,12 @@ import { useState } from "react";
 import { constructionRoutes, probeLanes, reportColumns, steps, upstreamFile } from "../data/site";
 import CopyButton from "./CopyButton";
 
+type CaptureMode = "gpu" | "sw" | "none";
+
 export default function Workflow() {
   const [activeIndex, setActiveIndex] = useState(4);
+  const [hasBlender, setHasBlender] = useState(true);
+  const [captureMode, setCaptureMode] = useState<CaptureMode>("gpu");
   const current = steps[activeIndex] ?? steps[0];
 
   const decideSteps = steps.filter((s) => s.phase === "decide");
@@ -13,6 +17,30 @@ export default function Workflow() {
     const idx = steps.findIndex((s) => s.index === indexStr);
     if (idx >= 0) setActiveIndex(idx);
   }
+
+  function isBranchActive(laneIdx: number, branchIdx: number): boolean {
+    if (laneIdx === 0) {
+      return hasBlender ? branchIdx === 0 : branchIdx === 1;
+    }
+    if (captureMode === "gpu") return branchIdx === 0;
+    if (captureMode === "sw") return branchIdx === 1;
+    return branchIdx === 2;
+  }
+
+  const simulatedJson = JSON.stringify(
+    {
+      blender: hasBlender ? "ok (≥ 4.2)" : "missing → T2 fallback",
+      hero_tier_py: hasBlender ? "available" : "unavailable",
+      capture:
+        captureMode === "gpu"
+          ? "chromium-gpu"
+          : captureMode === "sw"
+            ? "swiftshader-soft (disclose)"
+            : "missing → exit 3 (unobserved)",
+    },
+    null,
+    0,
+  );
 
   return (
     <section id="process" className="chapter process-arch chamber--paper">
@@ -56,7 +84,7 @@ export default function Workflow() {
 
           <div className="arch-connector" aria-hidden="true" />
 
-          {/* Phase B: Route (04) + Probe (05 darkroom inset) */}
+          {/* Phase B: Route (04) + Interactive Probe Simulator (05) */}
           <div className="arch-split">
             <div
               className={`arch-route-card ${steps[activeIndex].index === "04" ? "is-active" : ""}`}
@@ -86,31 +114,116 @@ export default function Workflow() {
             <div
               className={`arch-probe-inset ${steps[activeIndex].index === "05" ? "is-active" : ""}`}
               onClick={() => selectByNumber("05")}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  selectByNumber("05");
-                }
-              }}
             >
-              <p className="arch-kicker arch-kicker--dark">STEP 05 · host-probe.py 探测本机能力</p>
+              <div className="probe-sim__head">
+                <p className="arch-kicker arch-kicker--dark">STEP 05 · host-probe.py 探测模拟器</p>
+                <span className="probe-sim__hint">切换本机环境</span>
+              </div>
+
+              <div className="probe-sim__controls" role="group" aria-label="模拟本机渲染与捕获环境">
+                <div className="probe-sim__group">
+                  <span>Blender</span>
+                  <div className="probe-sim__btns">
+                    <button
+                      type="button"
+                      className={hasBlender ? "is-active" : ""}
+                      aria-pressed={hasBlender}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHasBlender(true);
+                        selectByNumber("05");
+                      }}
+                    >
+                      ≥ 4.2
+                    </button>
+                    <button
+                      type="button"
+                      className={!hasBlender ? "is-active" : ""}
+                      aria-pressed={!hasBlender}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHasBlender(false);
+                        selectByNumber("05");
+                      }}
+                    >
+                      无
+                    </button>
+                  </div>
+                </div>
+
+                <div className="probe-sim__group">
+                  <span>捕获路径</span>
+                  <div className="probe-sim__btns">
+                    <button
+                      type="button"
+                      className={captureMode === "gpu" ? "is-active" : ""}
+                      aria-pressed={captureMode === "gpu"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCaptureMode("gpu");
+                        selectByNumber("05");
+                      }}
+                    >
+                      GPU
+                    </button>
+                    <button
+                      type="button"
+                      className={captureMode === "sw" ? "is-active" : ""}
+                      aria-pressed={captureMode === "sw"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCaptureMode("sw");
+                        selectByNumber("05");
+                      }}
+                    >
+                      无 GPU
+                    </button>
+                    <button
+                      type="button"
+                      className={captureMode === "none" ? "is-active" : ""}
+                      aria-pressed={captureMode === "none"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCaptureMode("none");
+                        selectByNumber("05");
+                      }}
+                    >
+                      无 Playwright
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <div className="probe-lanes">
-                {probeLanes.map((lane) => (
+                {probeLanes.map((lane, laneIdx) => (
                   <div key={lane.lane} className="probe-lane">
                     <span className="probe-lane__title">{lane.lane}</span>
-                    {lane.branches.map((branch) => (
-                      <div key={branch.tool} className="probe-branch">
-                        <code>{branch.tool}</code>
-                        <span className="probe-branch__arrow" aria-hidden="true">
-                          →
-                        </span>
-                        <span className="probe-branch__out">{branch.outcome}</span>
-                      </div>
-                    ))}
+                    {lane.branches.map((branch, branchIdx) => {
+                      const lit = isBranchActive(laneIdx, branchIdx);
+                      const isWarn =
+                        lit &&
+                        ((laneIdx === 0 && !hasBlender) ||
+                          (laneIdx === 1 && captureMode !== "gpu"));
+                      return (
+                        <div
+                          key={branch.tool}
+                          className={`probe-branch ${lit ? "is-lit" : "is-dim"} ${isWarn ? "is-warn" : ""}`}
+                        >
+                          <code>{branch.tool}</code>
+                          <span className="probe-branch__arrow" aria-hidden="true">
+                            →
+                          </span>
+                          <span className="probe-branch__out">{branch.outcome}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 ))}
+              </div>
+
+              <div className="probe-sim__verdict" aria-live="polite">
+                <span>host.json（模拟输出）</span>
+                <code>{simulatedJson}</code>
               </div>
             </div>
           </div>
@@ -165,7 +278,7 @@ export default function Workflow() {
           </div>
         </div>
 
-        {/* Sculptural dark-ink Active Step Inspector */}
+        {/* Active Step Inspector */}
         <div className="step-inspector" aria-live="polite">
           <div className="step-inspector__head">
             <div>

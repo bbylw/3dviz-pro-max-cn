@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CapabilityLedger from "./components/CapabilityLedger";
 import DirectionIndex from "./components/DirectionIndex";
 import Footer from "./components/Footer";
@@ -14,14 +14,27 @@ import StudyModal from "./components/StudyModal";
 import Workflow from "./components/Workflow";
 import { exampleStudyById, type ExampleStudy } from "./data/examples";
 import type { ShowcaseFrame } from "./data/site";
-import type { IslandLook } from "./three/island";
+import type { IslandLook, RenderPass } from "./three/island";
+
+const PASS_THEME_COLOR: Record<RenderPass, string> = {
+  studio: "#eceee9",
+  clay: "#dfddd6",
+  wire: "#071324",
+};
 
 export default function App() {
+  const [pass, setPass] = useState<RenderPass>("studio");
   const [heroLook, setHeroLook] = useState<IslandLook>("dusk");
   const [selectedStudy, setSelectedStudy] = useState<ExampleStudy | null>(null);
   const [lightboxFrames, setLightboxFrames] = useState<ShowcaseFrame[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.pass = pass;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", PASS_THEME_COLOR[pass]);
+  }, [pass]);
 
   const openStudy = useCallback((study: ExampleStudy, button: HTMLElement) => {
     opener.current = button;
@@ -56,9 +69,9 @@ export default function App() {
       <a className="skip-link" href="#main">
         跳到主要内容
       </a>
-      <Nav heroLook={heroLook} />
+      <Nav pass={pass} onPassChange={setPass} heroLook={heroLook} />
       <main id="main">
-        <Hero look={heroLook} onLookChange={setHeroLook} />
+        <Hero pass={pass} onPassChange={setPass} look={heroLook} onLookChange={setHeroLook} />
         <Manifesto />
         <CapabilityLedger />
         <DirectionIndex onOpenStudy={openStudyById} />

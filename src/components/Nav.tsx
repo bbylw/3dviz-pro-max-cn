@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { chapters } from "../data/chapters";
 import { UPSTREAM_REPO, UPSTREAM_SITE } from "../data/site";
-import type { IslandLook } from "../three/island";
+import type { IslandLook, RenderPass } from "../three/island";
 import Mark from "./Mark";
 
 type NavProps = {
+  pass: RenderPass;
+  onPassChange: (pass: RenderPass) => void;
   heroLook: IslandLook;
 };
 
+const PASS_SWITCHES: { id: RenderPass; label: string; en: string }[] = [
+  { id: "studio", label: "影棚", en: "STUDIO" },
+  { id: "clay", label: "素模", en: "CLAY" },
+  { id: "wire", label: "拓扑", en: "WIRE" },
+];
+
 const DARK_CHAPTERS = new Set(["atlas", "limits"]);
 
-export default function Nav({ heroLook }: NavProps) {
+export default function Nav({ pass, onPassChange, heroLook }: NavProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
@@ -92,7 +100,11 @@ export default function Nav({ heroLook }: NavProps) {
     wasOpen.current = open;
   }, [open]);
 
-  const isDark = open || DARK_CHAPTERS.has(active) || (active === "top" && heroLook === "night");
+  const isDark =
+    open ||
+    pass === "wire" ||
+    DARK_CHAPTERS.has(active) ||
+    (active === "top" && pass === "studio" && heroLook === "night");
   const activeChapter = chapters.find((chapter) => chapter.id === active) ?? chapters[0];
 
   return (
@@ -122,9 +134,25 @@ export default function Nav({ heroLook }: NavProps) {
         </nav>
 
         <div className="nav__right">
+          <div className="pass-switcher" role="group" aria-label="全局渲染通道">
+            {PASS_SWITCHES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`pass-switcher__btn ${pass === item.id ? "is-active" : ""}`}
+                aria-pressed={pass === item.id}
+                title={`${item.label} (${item.en})`}
+                onClick={() => onPassChange(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
           <span className="nav__active">
-            {active === "top" ? "00 / ATELIER" : `${activeChapter.index} / ${activeChapter.en}`}
+            {active === "top" ? "00 / VIEWPORT" : `${activeChapter.index} / ${activeChapter.en}`}
           </span>
+
           <button
             ref={toggleRef}
             type="button"
@@ -149,8 +177,8 @@ export default function Nav({ heroLook }: NavProps) {
         inert={!open}
       >
         <div className="index__top">
-          <span>3DVIZ · ATELIER INDEX</span>
-          <span>2026</span>
+          <span>3DVIZ · VIEWPORT INDEX</span>
+          <span>PASS: {pass.toUpperCase()}</span>
         </div>
         <div className="index__body">
           <nav className="index__list" aria-label="全站索引">
@@ -206,7 +234,7 @@ export default function Nav({ heroLook }: NavProps) {
           </aside>
         </div>
         <div className="index__bottom">
-          <span>LIGHT ROOM · DARKROOM</span>
+          <span>STUDIO · CLAY · WIRE</span>
           <span>3DVIZ PRO MAX · MIT</span>
         </div>
       </div>

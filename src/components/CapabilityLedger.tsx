@@ -9,6 +9,7 @@ import {
   tierLadder,
   type KitBlueprint,
 } from "../data/site";
+import LookComparator from "./LookComparator";
 
 const plates: Record<string, { src: string; frame: string; caption: string }> = {
   recipes: {
@@ -72,6 +73,8 @@ export default function CapabilityLedger() {
             catalog-summary.json。它们像建筑工作室的材质样板柜——供挑选、改写与质疑。
           </p>
         </div>
+
+        <LookComparator />
 
         <div className="instruments__tabs" role="tablist" aria-label="能力分类">
           {capabilityTabs.map((tab, index) => (

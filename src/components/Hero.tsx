@@ -1,27 +1,40 @@
 import { heroSpecs } from "../data/site";
 import { useReducedMotion } from "../hooks/useMotion";
-import type { IslandLook } from "../three/island";
+import type { IslandLook, RenderPass } from "../three/island";
 import HeroScene from "./HeroScene";
 
 type HeroProps = {
+  pass: RenderPass;
+  onPassChange: (pass: RenderPass) => void;
   look: IslandLook;
   onLookChange: (look: IslandLook) => void;
 };
 
-export default function Hero({ look, onLookChange }: HeroProps) {
+export default function Hero({ pass, onPassChange, look, onLookChange }: HeroProps) {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section id="top" className="hero" data-look={look}>
+    <section id="top" className="hero" data-look={look} data-pass={pass}>
+      <span className="vp-reticle vp-reticle--tl" aria-hidden="true" />
+      <span className="vp-reticle vp-reticle--tr" aria-hidden="true" />
+      <span className="vp-reticle vp-reticle--bl" aria-hidden="true" />
+      <span className="vp-reticle vp-reticle--br" aria-hidden="true" />
+
       <div className="hero__stage">
-        <HeroScene reducedMotion={reducedMotion} look={look} onLookChange={onLookChange} />
+        <HeroScene
+          reducedMotion={reducedMotion}
+          pass={pass}
+          onPassChange={onPassChange}
+          look={look}
+          onLookChange={onLookChange}
+        />
       </div>
 
       <div className="container hero__inner">
         <div className="hero__top">
           <p className="eyebrow">
             <span className="eyebrow__line" aria-hidden="true" />
-            SPATIAL INTELLIGENCE · AGENT SKILL
+            RENDER-PASS VIEWPORT · AGENT SKILL
           </p>
           <span className="hero__edition">v0.1.0 · MIT</span>
         </div>
@@ -44,7 +57,7 @@ export default function Hero({ look, onLookChange }: HeroProps) {
           <p className="hero__lede">
             给 Claude Code 与 Codex 的创意 3D 可视化技能。
             <br />
-            先推理对象，再选择表征；让结构、行为与真实帧对得上。
+            切换右上角渲染通道，像在 DCC 视口里一样审视结构、素模与拓扑。
           </p>
           <div className="hero__actions">
             <a className="button button--solid" href="#studies">

@@ -1,5 +1,7 @@
 import { evalCaveats, evalRuns, upstreamFile } from "../data/site";
 
+const MAX_CALLS = 7242;
+
 const limits = [
   {
     index: "01",
@@ -72,7 +74,17 @@ export default function Limits() {
           <div className="eval-board__head">
             <div>
               <span>EVAL · BEFORE-AFTER-2026-09</span>
-              <h3>受控前后对照评测（30 分制，n=1）</h3>
+              <h3>受控前后对照：得分 × Draw Calls 张力图（30 分制，n=1）</h3>
+            </div>
+            <div className="eval-legend" aria-hidden="true">
+              <span>
+                <i className="eval-legend__score" />
+                评测得分 (/30)
+              </span>
+              <span>
+                <i className="eval-legend__calls" />
+                Draw Calls (max 7,242)
+              </span>
             </div>
             <a
               href={upstreamFile("evals/skill-behavior/before-after-2026-09/README.md")}
@@ -84,27 +96,49 @@ export default function Limits() {
           </div>
 
           <div className="eval-bars">
-            {evalRuns.map((run) => (
-              <div key={run.id} className={`eval-row ${run.baseline ? "is-baseline" : ""}`}>
-                <div className="eval-row__meta">
-                  <strong>{run.label}</strong>
-                  <span className="eval-row__score">
-                    {run.score} / {run.max}
-                  </span>
+            {evalRuns.map((run) => {
+              const scorePct = (run.score / run.max) * 100;
+              const callsPct = run.drawCalls ? (run.drawCalls / MAX_CALLS) * 100 : 0;
+              return (
+                <div key={run.id} className={`eval-row ${run.baseline ? "is-baseline" : ""}`}>
+                  <div className="eval-row__meta">
+                    <strong>{run.label}</strong>
+                    <div className="eval-row__stats">
+                      <span className="eval-row__score">
+                        {run.score} / {run.max}
+                      </span>
+                      {run.drawCalls ? (
+                        <code className="eval-row__calls">
+                          {run.drawCalls.toLocaleString()} calls
+                        </code>
+                      ) : (
+                        <code className="eval-row__calls is-na">calls 未单列</code>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="eval-dual" aria-hidden="true">
+                    <div className="eval-dual__track">
+                      <i className="eval-dual__score" style={{ width: `${scorePct}%` }} />
+                    </div>
+                    <div className="eval-dual__track eval-dual__track--cost">
+                      {run.drawCalls ? (
+                        <i className="eval-dual__calls" style={{ width: `${callsPct}%` }} />
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="eval-row__foot">
+                    <span>{run.note}</span>
+                    {run.drawCalls ? (
+                      <span className="eval-row__ratio">
+                        {Math.round(run.drawCalls / run.score)} calls / 分
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="eval-row__track" aria-hidden="true">
-                  <i style={{ width: `${(run.score / run.max) * 100}%` }} />
-                </div>
-                <div className="eval-row__foot">
-                  <span>{run.note}</span>
-                  {run.drawCalls ? (
-                    <code className="eval-row__calls">
-                      {run.drawCalls.toLocaleString()} draw calls
-                    </code>
-                  ) : null}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <ul className="eval-caveats">

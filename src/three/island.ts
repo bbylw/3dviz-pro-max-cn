@@ -1,9 +1,12 @@
 import * as THREE from "three";
 
+export type RenderPass = "studio" | "clay" | "wire";
 export type IslandLook = "dusk" | "night" | "overcast" | "tilt";
-export type IslandView = "overview" | "bridge" | "mill";
+export type AxisView = "overview" | "top" | "front" | "side" | "bridge" | "mill";
+export type IslandView = AxisView;
 
 export type IslandMetrics = {
+  pass: RenderPass;
   look: IslandLook;
   lookRecord: string;
   fov: number;
@@ -14,12 +17,15 @@ export type IslandMetrics = {
 
 type IslandOptions = {
   reducedMotion: boolean;
+  initialPass?: RenderPass;
   onMetrics?: (metrics: IslandMetrics) => void;
+  onOrbitFrame?: (theta: number, phi: number, radius: number) => void;
 };
 
 export type IslandHandle = {
+  setPass: (pass: RenderPass) => void;
   setLook: (look: IslandLook) => void;
-  setView: (view: IslandView) => void;
+  setView: (view: AxisView) => void;
   setPaused: (paused: boolean) => void;
   reset: () => void;
   dispose: () => void;
@@ -166,8 +172,11 @@ type ViewPreset = {
   target: [number, number, number];
 };
 
-const VIEW_PRESETS: Record<IslandView, ViewPreset> = {
+const VIEW_PRESETS: Record<AxisView, ViewPreset> = {
   overview: { theta: 0.62, phi: 1.09, radius: 9.0, target: [0, -0.02, 0] },
+  top: { theta: 0, phi: 0.14, radius: 10.6, target: [0, 0, 0] },
+  front: { theta: 0, phi: 1.44, radius: 8.8, target: [0, 0.08, 0] },
+  side: { theta: Math.PI / 2, phi: 1.42, radius: 8.8, target: [0, 0.08, 0] },
   bridge: { theta: 0.92, phi: 1.06, radius: 5.5, target: [0.68, 0.2, -0.34] },
   mill: { theta: -0.38, phi: 1.04, radius: 5.2, target: [0.22, 0.3, -0.78] },
 };
@@ -1218,9 +1227,100 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
   lanternLights.forEach((l) => scene.add(l));
 
   // State
+  let activePass: RenderPass = options.initialPass ?? "studio";
   let activeLook: IslandLook = "dusk";
   let paused = options.reducedMotion;
   let simTime = 0;
+
+  // Render-pass override materials (studio keeps original materials)
+  const clayMat = new THREE.MeshStandardMaterial({
+    color: 0xd8d4cb,
+    roughness: 0.88,
+    metalness: 0,
+  });
+  const clayWaterMat = new THREE.MeshStandardMaterial({
+    color: 0xa5a9a5,
+    roughness: 0.72,
+    metalness: 0.06,
+  });
+  const wireBaseMat = new THREE.MeshBasicMaterial({
+    color: 0x0b1d36,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
+  const wireOverlayMat = new THREE.MeshBasicMaterial({
+    color: 0x52e0e8,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+  });
+
+  function isDescendantOf(obj: THREE.Object3D, ancestor: THREE.Object3D): boolean {
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      if (cur === ancestor) return true;
+      cur = cur.parent;
+    }
+    return false;
+  }
+
+  const originalMats = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  const meshCastShadows = new Map<THREE.Mesh, boolean>();
+  const wireOverlays: THREE.Mesh[] = [];
+  let wireBuilt = false;
+
+  stage.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (isDescendantOf(mesh, rings)) return;
+    originalMats.set(mesh, mesh.material);
+    meshCastShadows.set(mesh, mesh.castShadow);
+  });
+
+  function ensureWireOverlays() {
+    if (wireBuilt) return;
+    wireBuilt = true;
+    originalMats.forEach((_orig, mesh) => {
+      const overlay = new THREE.Mesh(mesh.geometry, wireOverlayMat);
+      overlay.name = "wire-overlay";
+      overlay.raycast = () => {};
+      overlay.castShadow = false;
+      overlay.receiveShadow = false;
+      overlay.visible = false;
+      mesh.add(overlay);
+      wireOverlays.push(overlay);
+    });
+  }
+
+  function applyPassMaterials(pass: RenderPass) {
+    if (pass === "wire") ensureWireOverlays();
+    originalMats.forEach((orig, mesh) => {
+      if (pass === "studio") {
+        mesh.material = orig;
+        mesh.castShadow = meshCastShadows.get(mesh) ?? false;
+      } else if (pass === "clay") {
+        mesh.material = orig === pondMat ? clayWaterMat : clayMat;
+        mesh.castShadow = meshCastShadows.get(mesh) ?? false;
+      } else {
+        mesh.material = wireBaseMat;
+        mesh.castShadow = false;
+      }
+    });
+    wireOverlays.forEach((overlay) => {
+      overlay.visible = pass === "wire";
+    });
+    dust.visible = pass !== "clay";
+    const dustMat = dust.material as THREE.PointsMaterial;
+    if (pass === "wire") {
+      dustMat.color.setHex(0x52e0e8);
+      dustMat.opacity = 0.5;
+    } else {
+      dustMat.color.setHex(0xc49466);
+      dustMat.opacity = 0.38;
+    }
+  }
 
   const currentTarget = new THREE.Vector3(...VIEW_PRESETS.overview.target);
   const desiredTarget = new THREE.Vector3(...VIEW_PRESETS.overview.target);
@@ -1323,6 +1423,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
 
   function emitMetrics() {
     options.onMetrics?.({
+      pass: activePass,
       look: activeLook,
       lookRecord: LOOK_CONFIGS[activeLook].record,
       fov: Math.round(camera.fov),
@@ -1344,6 +1445,18 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     });
   }
 
+  function setPass(next: RenderPass) {
+    if (next === activePass) return;
+    activePass = next;
+    key.castShadow =
+      next === "clay" ? true : next === "wire" ? false : LOOK_CONFIGS[activeLook].castShadow;
+    applyPassMaterials(next);
+    if (options.reducedMotion) {
+      renderer.render(scene, camera);
+    }
+    emitMetrics();
+  }
+
   function setLook(next: IslandLook) {
     const prevFov = LOOK_CONFIGS[activeLook].fov;
     activeLook = next;
@@ -1359,7 +1472,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     emitMetrics();
   }
 
-  function setView(view: IslandView) {
+  function setView(view: AxisView) {
     const preset = VIEW_PRESETS[view];
     const scale = fovDistanceScale(targetFov);
     targetTheta = preset.theta;
@@ -1372,6 +1485,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
       radius = targetRadius;
       currentTarget.copy(desiredTarget);
       setCamera();
+      options.onOrbitFrame?.(theta, phi, radius);
       renderer.render(scene, camera);
     }
     emitMetrics();
@@ -1395,6 +1509,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
       radius = targetRadius;
       currentTarget.copy(desiredTarget);
       setCamera();
+      options.onOrbitFrame?.(theta, phi, radius);
       renderer.render(scene, camera);
     }
     emitMetrics();
@@ -1409,26 +1524,37 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     const cfg = LOOK_CONFIGS[activeLook];
     const k = Math.min(1, dt * 4.5);
 
-    renderer.toneMappingExposure += (cfg.exposure - renderer.toneMappingExposure) * k;
+    const targetExposure = activePass === "clay" ? 1.04 : cfg.exposure;
+    renderer.toneMappingExposure += (targetExposure - renderer.toneMappingExposure) * k;
 
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov += (targetFov - camera.fov) * k;
       camera.updateProjectionMatrix();
     }
 
-    hemisphere.color.lerp(colorTmp.setHex(cfg.hemiSky), k);
-    hemisphere.groundColor.lerp(colorTmp.setHex(cfg.hemiGround), k);
-    hemisphere.intensity += (cfg.hemiIntensity - hemisphere.intensity) * k;
-
-    key.color.lerp(colorTmp.setHex(cfg.keyColor), k);
-    key.intensity += (cfg.keyIntensity - key.intensity) * k;
-    key.position.lerp(tmpVec.set(...cfg.keyPos), k);
-
-    fill.color.lerp(colorTmp.setHex(cfg.fillColor), k);
-    fill.intensity += (cfg.fillIntensity - fill.intensity) * k;
-
-    rim.color.lerp(colorTmp.setHex(cfg.rimColor), k);
-    rim.intensity += (cfg.rimIntensity - rim.intensity) * k;
+    if (activePass === "clay") {
+      hemisphere.color.lerp(colorTmp.setHex(0xf6f3ec), k);
+      hemisphere.groundColor.lerp(colorTmp.setHex(0x6e6960), k);
+      hemisphere.intensity += (1.1 - hemisphere.intensity) * k;
+      key.color.lerp(colorTmp.setHex(0xfffcf4), k);
+      key.intensity += (1.85 - key.intensity) * k;
+      key.position.lerp(tmpVec.set(4.8, 6.2, 4.2), k);
+      fill.color.lerp(colorTmp.setHex(0xd6d2c8), k);
+      fill.intensity += (0.58 - fill.intensity) * k;
+      rim.color.lerp(colorTmp.setHex(0xf2efe8), k);
+      rim.intensity += (0.42 - rim.intensity) * k;
+    } else {
+      hemisphere.color.lerp(colorTmp.setHex(cfg.hemiSky), k);
+      hemisphere.groundColor.lerp(colorTmp.setHex(cfg.hemiGround), k);
+      hemisphere.intensity += (cfg.hemiIntensity - hemisphere.intensity) * k;
+      key.color.lerp(colorTmp.setHex(cfg.keyColor), k);
+      key.intensity += (cfg.keyIntensity - key.intensity) * k;
+      key.position.lerp(tmpVec.set(...cfg.keyPos), k);
+      fill.color.lerp(colorTmp.setHex(cfg.fillColor), k);
+      fill.intensity += (cfg.fillIntensity - fill.intensity) * k;
+      rim.color.lerp(colorTmp.setHex(cfg.rimColor), k);
+      rim.intensity += (cfg.rimIntensity - rim.intensity) * k;
+    }
 
     pondMat.color.lerp(colorTmp.setHex(cfg.waterColor), k);
     pondMat.roughness += (cfg.waterRoughness - pondMat.roughness) * k;
@@ -1439,22 +1565,34 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     lanternGlowMat.emissiveIntensity +=
       (3.4 * cfg.emissiveScale - lanternGlowMat.emissiveIntensity) * k;
 
+    const ringColorHex =
+      activePass === "wire" ? 0x52e0e8 : activePass === "clay" ? 0x7c4a32 : cfg.ringColor;
+    const ringBaseOpacity =
+      activePass === "wire" ? 0.42 : activePass === "clay" ? 0.3 : cfg.ringOpacity;
+
     ringMats.forEach((m, i) => {
-      const targetOp = i === 0 ? cfg.ringOpacity : cfg.ringOpacity * 0.58;
-      m.color.lerp(colorTmp.setHex(cfg.ringColor), k);
+      const targetOp = i === 0 ? ringBaseOpacity : ringBaseOpacity * 0.58;
+      m.color.lerp(colorTmp.setHex(ringColorHex), k);
       m.opacity += (targetOp - m.opacity) * k;
     });
-    tickMat.color.lerp(colorTmp.setHex(cfg.ringColor), k);
-    tickMat.opacity += (cfg.ringOpacity * 1.15 - tickMat.opacity) * k;
-    const shadowMat = shadow.material as THREE.MeshBasicMaterial;
-    shadowMat.opacity += (cfg.shadowOpacity - shadowMat.opacity) * k;
+    tickMat.color.lerp(colorTmp.setHex(ringColorHex), k);
+    tickMat.opacity += (ringBaseOpacity * 1.15 - tickMat.opacity) * k;
 
+    const shadowMat = shadow.material as THREE.MeshBasicMaterial;
+    const shadowTarget =
+      activePass === "wire" ? 0 : activePass === "clay" ? 0.24 : cfg.shadowOpacity;
+    shadowMat.opacity += (shadowTarget - shadowMat.opacity) * k;
+
+    const lanternMult = activePass === "studio" ? 1 : 0;
     const flicker = paused ? 0 : Math.sin(simTime * 2.2) * 0.45;
-    lanternLights[0].intensity += (cfg.lanternIntensity + flicker - lanternLights[0].intensity) * k;
+    lanternLights[0].intensity +=
+      ((cfg.lanternIntensity + flicker) * lanternMult - lanternLights[0].intensity) * k;
     lanternLights[1].intensity +=
-      (cfg.lanternIntensity * 0.72 - flicker * 0.3 - lanternLights[1].intensity) * k;
+      ((cfg.lanternIntensity * 0.72 - flicker * 0.3) * lanternMult - lanternLights[1].intensity) *
+      k;
     lanternLights[2].intensity +=
-      (cfg.lanternIntensity * 0.68 + flicker * 0.25 - lanternLights[2].intensity) * k;
+      ((cfg.lanternIntensity * 0.68 + flicker * 0.25) * lanternMult - lanternLights[2].intensity) *
+      k;
   }
 
   function animate(now: number) {
@@ -1492,6 +1630,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     currentTarget.lerp(desiredTarget, Math.min(1, dt * 4.2));
 
     setCamera();
+    options.onOrbitFrame?.(theta, phi, radius);
     renderer.render(scene, camera);
 
     if (now - lastMetricsTime > 520) {
@@ -1500,8 +1639,13 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     }
   }
 
+  if (activePass !== "studio") {
+    key.castShadow = activePass === "clay";
+    applyPassMaterials(activePass);
+  }
   updateWalkers(0.1);
   setCamera();
+  options.onOrbitFrame?.(theta, phi, radius);
   renderer.render(scene, camera);
   window.__sceneReady = true;
   emitMetrics();
@@ -1521,7 +1665,11 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     canvas.removeEventListener("dblclick", onDoubleClick);
 
     const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
+    const materials = new Set<THREE.Material>([clayMat, clayWaterMat, wireBaseMat, wireOverlayMat]);
+    originalMats.forEach((mat) => {
+      if (Array.isArray(mat)) mat.forEach((m) => materials.add(m));
+      else materials.add(mat);
+    });
     scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (mesh.geometry) geometries.add(mesh.geometry);
@@ -1537,5 +1685,5 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
     renderer.forceContextLoss();
   }
 
-  return { setLook, setView, setPaused, reset, dispose };
+  return { setPass, setLook, setView, setPaused, reset, dispose };
 }
