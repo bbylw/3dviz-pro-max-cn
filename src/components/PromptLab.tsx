@@ -16,7 +16,7 @@ export default function PromptLab() {
   const promptText = lang === "zh" ? preset.promptZh : preset.promptEn;
 
   return (
-    <section id="briefs" className="chapter briefs">
+    <section id="briefs" className="chapter briefs chamber--stone">
       <div className="container">
         <div className="chapter__meta">
           <span>06</span>
@@ -117,7 +117,7 @@ export default function PromptLab() {
             <blockquote className={lang === "en" ? "is-en" : ""}>{promptText}</blockquote>
 
             <div className="brief__records">
-              <span className="brief__records-label">命中记录 / RECORDS</span>
+              <span className="brief__records-label">命中记录 · RECORDS</span>
               <div>
                 {preset.records.map((rec) => (
                   <code key={rec}>{rec}</code>
@@ -135,7 +135,7 @@ export default function PromptLab() {
             </div>
 
             <p className="brief__note">
-              <span aria-hidden="true">NOTE</span>
+              <span aria-hidden="true">注</span>
               {preset.note}
             </p>
           </div>

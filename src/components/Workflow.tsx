@@ -3,7 +3,7 @@ import { constructionRoutes, probeLanes, reportColumns, steps, upstreamFile } fr
 import CopyButton from "./CopyButton";
 
 export default function Workflow() {
-  const [activeIndex, setActiveIndex] = useState(4); // Default highlight STEP 05 (host-probe)
+  const [activeIndex, setActiveIndex] = useState(4);
   const current = steps[activeIndex] ?? steps[0];
 
   const decideSteps = steps.filter((s) => s.phase === "decide");
@@ -15,12 +15,12 @@ export default function Workflow() {
   }
 
   return (
-    <section id="process" className="chapter process-arch">
+    <section id="process" className="chapter process-arch chamber--paper">
       <div className="container">
         <div className="chapter__meta">
           <span>04</span>
           <span>PROCESS</span>
-          <span>TEN MOVES / ONE LOOP</span>
+          <span>TEN MOVES · ONE LOOP</span>
         </div>
 
         <div className="process-arch__head">
@@ -30,13 +30,13 @@ export default function Workflow() {
             把一句话推到画面上。
           </h2>
           <p>
-            并非机械流水线：小改动直接走相关步骤，大场景则先决定对象与表征，按对象分流建造，再通过真实帧闭环反复精修。点击任意一步查看细节与命令。
+            像建筑施工图而非死板流水线：先定对象与表征，再按对象分流建造、探测本机能力，最后通过实帧闭环精修。点击任意一步查看说明与命令。
           </p>
         </div>
 
         <div className="arch-flow">
           {/* Phase A: Decide (01-03) */}
-          <div className="arch-card">
+          <div className="arch-section">
             <p className="arch-kicker">STEPS 01–03 · 先定对象与表征</p>
             <div className="arch-row arch-row--3">
               {decideSteps.map((step) => (
@@ -56,10 +56,10 @@ export default function Workflow() {
 
           <div className="arch-connector" aria-hidden="true" />
 
-          {/* Phase B: Route (04) + Probe (05) */}
+          {/* Phase B: Route (04) + Probe (05 darkroom inset) */}
           <div className="arch-split">
             <div
-              className={`arch-card arch-card--interactive ${steps[activeIndex].index === "04" ? "is-active" : ""}`}
+              className={`arch-route-card ${steps[activeIndex].index === "04" ? "is-active" : ""}`}
               onClick={() => selectByNumber("04")}
               role="button"
               tabIndex={0}
@@ -84,7 +84,7 @@ export default function Workflow() {
             </div>
 
             <div
-              className={`arch-card arch-card--dark arch-card--interactive ${steps[activeIndex].index === "05" ? "is-active" : ""}`}
+              className={`arch-probe-inset ${steps[activeIndex].index === "05" ? "is-active" : ""}`}
               onClick={() => selectByNumber("05")}
               role="button"
               tabIndex={0}
@@ -95,7 +95,7 @@ export default function Workflow() {
                 }
               }}
             >
-              <p className="arch-kicker">STEP 05 · host-probe.py 探测本机能力</p>
+              <p className="arch-kicker arch-kicker--dark">STEP 05 · host-probe.py 探测本机能力</p>
               <div className="probe-lanes">
                 {probeLanes.map((lane) => (
                   <div key={lane.lane} className="probe-lane">
@@ -119,13 +119,13 @@ export default function Workflow() {
 
           {/* Phase C: Build / Look / Refine Loop (06-09) */}
           <div className="arch-loop">
-            <span className="arch-loop__badge">↺ LOOP UNTIL IT HOLDS UP · 实帧闭环精修</span>
+            <span className="arch-loop__badge">↺ 实帧闭环 · 直至画面成立</span>
             <div className="arch-row arch-row--4">
               {loopSteps.map((step) => (
                 <button
                   key={step.index}
                   type="button"
-                  className={`arch-step arch-step--loop ${steps[activeIndex].index === step.index ? "is-active" : ""}`}
+                  className={`arch-step ${steps[activeIndex].index === step.index ? "is-active" : ""}`}
                   onClick={() => selectByNumber(step.index)}
                 >
                   <span className="arch-step__num">{step.index}</span>
@@ -140,7 +140,7 @@ export default function Workflow() {
 
           {/* Phase D: Report (10) */}
           <div
-            className={`arch-card arch-card--report arch-card--interactive ${steps[activeIndex].index === "10" ? "is-active" : ""}`}
+            className={`arch-report-bar ${steps[activeIndex].index === "10" ? "is-active" : ""}`}
             onClick={() => selectByNumber("10")}
             role="button"
             tabIndex={0}
@@ -165,12 +165,12 @@ export default function Workflow() {
           </div>
         </div>
 
-        {/* Active Step Inspector */}
+        {/* Sculptural dark-ink Active Step Inspector */}
         <div className="step-inspector" aria-live="polite">
           <div className="step-inspector__head">
             <div>
               <span className="step-inspector__num">
-                STEP {current.index} / {current.en.toUpperCase()}
+                STEP {current.index} · {current.en.toUpperCase()}
               </span>
               <h3>{current.title}</h3>
             </div>

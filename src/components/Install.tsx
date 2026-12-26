@@ -17,12 +17,12 @@ export default function Install() {
   }
 
   return (
-    <section id="deploy" className="chapter deploy">
+    <section id="deploy" className="chapter deploy chamber--paper">
       <div className="container">
         <div className="chapter__meta">
           <span>07</span>
           <span>DEPLOY</span>
-          <span>LOCAL SKILL / NO HOSTED RUNTIME</span>
+          <span>LOCAL SKILL · NO HOSTED RUNTIME</span>
         </div>
 
         <div className="deploy__head">
@@ -39,11 +39,6 @@ export default function Install() {
 
         <div className="terminal">
           <div className="terminal__bar">
-            <span className="terminal__lights" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
             <div className="terminal__tabs" role="tablist" aria-label="安装方式">
               {installTabs.map((tab, index) => (
                 <button
@@ -62,10 +57,7 @@ export default function Install() {
                 </button>
               ))}
             </div>
-            <span className="terminal__status">
-              <i aria-hidden="true" />
-              LOCAL ONLY
-            </span>
+            <span className="terminal__status">LOCAL SKILL</span>
           </div>
 
           <div
@@ -97,18 +89,18 @@ export default function Install() {
           </div>
 
           <div className="terminal__foot">
-            <span>3DVIZ / INSTALL / {current.en}</span>
+            <span>3DVIZ · INSTALL · {current.en}</span>
             <a href={upstreamFile("docs/installation.md")} target="_blank" rel="noreferrer">
               完整安装文档 ↗
             </a>
           </div>
         </div>
 
-        <div className="compat-card">
-          <div className="compat-card__head">
+        <div className="compat-ledger">
+          <div className="compat-ledger__head">
             <div>
-              <span>COMPATIBILITY / 如实标注</span>
-              <h3>真实兼容性矩阵</h3>
+              <span>COMPATIBILITY · 如实标注</span>
+              <h3>真实兼容性账本</h3>
             </div>
             <a href={upstreamFile("docs/compatibility.md")} target="_blank" rel="noreferrer">
               查看 docs/compatibility.md ↗

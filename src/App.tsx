@@ -14,8 +14,10 @@ import StudyModal from "./components/StudyModal";
 import Workflow from "./components/Workflow";
 import { exampleStudyById, type ExampleStudy } from "./data/examples";
 import type { ShowcaseFrame } from "./data/site";
+import type { IslandLook } from "./three/island";
 
 export default function App() {
+  const [heroLook, setHeroLook] = useState<IslandLook>("dusk");
   const [selectedStudy, setSelectedStudy] = useState<ExampleStudy | null>(null);
   const [lightboxFrames, setLightboxFrames] = useState<ShowcaseFrame[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -54,10 +56,9 @@ export default function App() {
       <a className="skip-link" href="#main">
         跳到主要内容
       </a>
-      <div className="ambient" aria-hidden="true" />
-      <Nav />
+      <Nav heroLook={heroLook} />
       <main id="main">
-        <Hero />
+        <Hero look={heroLook} onLookChange={setHeroLook} />
         <Manifesto />
         <CapabilityLedger />
         <DirectionIndex onOpenStudy={openStudyById} />

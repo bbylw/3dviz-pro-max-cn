@@ -29,7 +29,7 @@ const limits = [
 
 export default function Limits() {
   return (
-    <section id="limits" className="chapter limits">
+    <section id="limits" className="chapter limits chamber--night">
       <div className="container">
         <div className="chapter__meta">
           <span>08</span>
@@ -71,7 +71,7 @@ export default function Limits() {
         <div className="eval-board">
           <div className="eval-board__head">
             <div>
-              <span>EVAL / BEFORE-AFTER-2026-09</span>
+              <span>EVAL · BEFORE-AFTER-2026-09</span>
               <h3>受控前后对照评测（30 分制，n=1）</h3>
             </div>
             <a

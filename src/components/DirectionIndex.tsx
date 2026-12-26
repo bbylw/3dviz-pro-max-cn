@@ -57,12 +57,12 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   return (
-    <section id="atlas" className="chapter atlas" onKeyDown={onKey}>
+    <section id="atlas" className="chapter atlas chamber--night" onKeyDown={onKey}>
       <div className="container">
         <div className="chapter__meta">
           <span>03</span>
           <span>ATLAS</span>
-          <span>24 DIRECTIONS / ONE FIELD</span>
+          <span>DARKROOM COMPASS · 24 DIRECTIONS</span>
         </div>
 
         <div className="atlas__head">
@@ -72,12 +72,13 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
             一张可检索的地图。
           </h2>
           <p>
-            每个方向都标明了表征类型、核心校验红线与关联的可运行研究。支持按大类筛选、关键词搜索，或直接点击罗盘刻度。
+            暗室星盘按 24
+            个创作方向刻度展开。筛选大类、检索关键词或直接拨动刻度，即可查看校验红线与关联的可运行研究。
           </p>
         </div>
 
         <div className="atlas__filters">
-          <div className="filter-pills" role="tablist" aria-label="方向大类筛选">
+          <div className="filter-pills filter-pills--dark" role="tablist" aria-label="方向大类筛选">
             {directionClusters.map((item) => (
               <button
                 key={item.id}
@@ -102,7 +103,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索方向、主题（如：齿轮、心脏、布洛赫）"
+              placeholder="检索方向或主题，如：齿轮、心脏…"
             />
           </label>
         </div>
@@ -117,7 +118,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
             <p className="atlas__summary">{current.summary}</p>
 
             <div className="atlas__invariant">
-              <span>检验红线 / INVARIANT</span>
+              <span>检验红线 · INVARIANT</span>
               <p>{current.invariant}</p>
             </div>
 
@@ -129,7 +130,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
 
             {linkedStudies.length > 0 ? (
               <div className="atlas__linked">
-                <span>关联可运行研究：</span>
+                <span>关联研究</span>
                 <div>
                   {linkedStudies.map((study) => (
                     <button
@@ -149,7 +150,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
 
             <div className="atlas__stat">
               <strong>{current.count}</strong>
-              <span>条配方 / {current.index} OF 24</span>
+              <span>条配方 · {current.index} / 24</span>
             </div>
           </div>
 
@@ -158,7 +159,15 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
               {current.index}
             </span>
             <svg className="atlas__sigil" viewBox="0 0 640 640" fill="none">
-              <circle cx="320" cy="320" r="286" stroke="currentColor" strokeOpacity=".12" />
+              <circle cx="320" cy="320" r="286" stroke="currentColor" strokeOpacity=".1" />
+              <circle
+                cx="320"
+                cy="320"
+                r="246"
+                stroke="currentColor"
+                strokeOpacity=".06"
+                strokeDasharray="2 6"
+              />
               <circle cx="320" cy="320" r="214" stroke="currentColor" strokeOpacity=".22" />
               <circle cx="320" cy="320" r="144" stroke="currentColor" strokeOpacity=".12" />
               <circle
@@ -166,7 +175,7 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
                 cy="320"
                 r="214"
                 stroke="var(--copper)"
-                strokeWidth="1.5"
+                strokeWidth="1.8"
                 pathLength="100"
                 strokeDasharray={`${((currentIndex + 1) / 24) * 100} 100`}
                 transform="rotate(-90 320 320)"
@@ -193,17 +202,17 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
                       x1="320"
                       y1="48"
                       x2="320"
-                      y2={isActive ? "92" : "80"}
+                      y2={isActive ? "94" : "80"}
                       stroke={isActive ? "var(--copper)" : "currentColor"}
-                      strokeOpacity={isActive ? 1 : matches ? 0.5 : 0.14}
-                      strokeWidth={isActive ? 3 : 1.5}
+                      strokeOpacity={isActive ? 1 : matches ? 0.52 : 0.14}
+                      strokeWidth={isActive ? 3 : 1.4}
                       transform={`rotate(${tick * 15} 320 320)`}
                     />
                     <line
                       x1="320"
                       y1="38"
                       x2="320"
-                      y2="102"
+                      y2="104"
                       stroke="transparent"
                       strokeWidth="18"
                       transform={`rotate(${tick * 15} 320 320)`}
@@ -218,18 +227,31 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
                 <path
                   d="M320 320 320 104"
                   stroke="var(--copper)"
-                  strokeOpacity=".8"
-                  strokeWidth="1.5"
+                  strokeOpacity=".88"
+                  strokeWidth="1.6"
                 />
                 <circle cx="320" cy="104" r="5" fill="var(--copper)" />
-                <circle cx="320" cy="104" r="13" stroke="var(--copper)" strokeOpacity=".42" />
+                <circle cx="320" cy="104" r="14" stroke="var(--copper)" strokeOpacity=".42" />
               </g>
               <circle cx="320" cy="320" r="4" fill="currentColor" />
-              <path d="M320 26v24M320 590v24M26 320h24M590 320h24" stroke="currentColor" />
-              <text x="330" y="28" fill="currentColor" fontSize="11" fontFamily="monospace">
+              <text
+                x="330"
+                y="28"
+                fill="currentColor"
+                fontSize="11"
+                fontFamily="monospace"
+                opacity=".6"
+              >
                 N
               </text>
-              <text x="602" y="324" fill="currentColor" fontSize="11" fontFamily="monospace">
+              <text
+                x="602"
+                y="324"
+                fill="currentColor"
+                fontSize="11"
+                fontFamily="monospace"
+                opacity=".6"
+              >
                 E
               </text>
             </svg>
@@ -238,13 +260,13 @@ export default function DirectionIndex({ onOpenStudy }: DirectionIndexProps) {
 
         <div className="atlas__controls">
           <button type="button" onClick={() => stepDirection(-1)} aria-label="上一个方向">
-            ← PREV
+            ← 上一个
           </button>
           <span>
-            已匹配 {filtered.length} / 24 · 当前 {current.index}
+            匹配 {filtered.length} / 24 · 当前 {current.index}
           </span>
           <button type="button" onClick={() => stepDirection(1)} aria-label="下一个方向">
-            NEXT →
+            下一个 →
           </button>
         </div>
 

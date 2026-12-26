@@ -1,33 +1,29 @@
 import { heroSpecs } from "../data/site";
 import { useReducedMotion } from "../hooks/useMotion";
+import type { IslandLook } from "../three/island";
 import HeroScene from "./HeroScene";
 
-export default function Hero() {
+type HeroProps = {
+  look: IslandLook;
+  onLookChange: (look: IslandLook) => void;
+};
+
+export default function Hero({ look, onLookChange }: HeroProps) {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section id="top" className="hero">
+    <section id="top" className="hero" data-look={look}>
       <div className="hero__stage">
-        <div className="hero__orbit" aria-hidden="true" />
-        <div className="hero__crosshair hero__crosshair--a" aria-hidden="true" />
-        <div className="hero__crosshair hero__crosshair--b" aria-hidden="true" />
-        <HeroScene reducedMotion={reducedMotion} />
-        <div className="hero__stage-label">
-          <span>SPECIMEN 001</span>
-          <span>DRAG ORBIT · CTRL+WHEEL ZOOM</span>
-        </div>
-        <span className="hero__vertical" aria-hidden="true">
-          TERRAIN · MASS · LIGHT · EVIDENCE
-        </span>
+        <HeroScene reducedMotion={reducedMotion} look={look} onLookChange={onLookChange} />
       </div>
 
       <div className="container hero__inner">
         <div className="hero__top">
           <p className="eyebrow">
             <span className="eyebrow__line" aria-hidden="true" />
-            SPATIAL INTELLIGENCE / AGENT SKILL
+            SPATIAL INTELLIGENCE · AGENT SKILL
           </p>
-          <span className="hero__edition">v0.1.0 / MIT</span>
+          <span className="hero__edition">v0.1.0 · MIT</span>
         </div>
 
         <h1 className="hero__title">
@@ -52,7 +48,7 @@ export default function Hero() {
           </p>
           <div className="hero__actions">
             <a className="button button--solid" href="#studies">
-              探索 37 个研究
+              探索研究画廊
             </a>
             <a className="button button--ghost" href="#deploy">
               安装技能
@@ -71,7 +67,7 @@ export default function Hero() {
           ))}
         </div>
         <a className="hero__scroll" href="#manifesto">
-          <span>SCROLL TO ENTER</span>
+          <span>向下探索</span>
           <i aria-hidden="true" />
         </a>
       </div>

@@ -24,37 +24,38 @@ const principles = [
 function ObjectAxes() {
   return (
     <svg className="manifesto__axes" viewBox="0 0 320 320" fill="none" aria-hidden="true">
-      <circle cx="160" cy="160" r="118" stroke="currentColor" strokeOpacity=".18" />
-      <circle cx="160" cy="160" r="74" stroke="currentColor" strokeOpacity=".12" />
-      <path d="M160 24v272M24 160h272" stroke="currentColor" strokeOpacity=".14" />
+      <circle cx="160" cy="160" r="118" stroke="currentColor" strokeOpacity=".16" />
+      <circle cx="160" cy="160" r="74" stroke="currentColor" strokeOpacity=".1" />
+      <path d="M160 28v264M28 160h264" stroke="currentColor" strokeOpacity=".12" />
       <path
         d="M160 160 246 92 160 44 74 92l86 68Zm0 0v94m86-162v94l-86 68-86-68V92"
         stroke="currentColor"
-        strokeOpacity=".55"
+        strokeOpacity=".5"
+        strokeWidth="1.2"
       />
       <path
         d="M160 160 74 92m86 68 86-68M74 186l86 68 86-68"
-        stroke="var(--copper)"
-        strokeOpacity=".75"
+        stroke="var(--vermilion)"
+        strokeOpacity=".85"
+        strokeWidth="1.2"
       />
-      <path d="M160 24v18M160 278v18M24 160h18M278 160h18" stroke="currentColor" />
-      <text x="168" y="22" fill="currentColor" fontSize="11" fontFamily="monospace">
+      <text x="168" y="26" fill="currentColor" fontSize="11" fontFamily="monospace">
         Y
       </text>
-      <text x="286" y="164" fill="currentColor" fontSize="11" fontFamily="monospace">
+      <text x="288" y="164" fill="currentColor" fontSize="11" fontFamily="monospace">
         X
       </text>
-      <text x="168" y="306" fill="currentColor" fontSize="11" fontFamily="monospace">
+      <text x="168" y="308" fill="currentColor" fontSize="11" fontFamily="monospace">
         Z
       </text>
-      <circle cx="160" cy="160" r="4" fill="var(--copper)" />
+      <circle cx="160" cy="160" r="4" fill="var(--vermilion)" />
     </svg>
   );
 }
 
 export default function Manifesto() {
   return (
-    <section id="manifesto" className="chapter manifesto">
+    <section id="manifesto" className="chapter manifesto chamber--paper">
       <div className="container">
         <div className="chapter__meta">
           <span>01</span>
@@ -107,22 +108,15 @@ export default function Manifesto() {
             </a>
           ))}
         </div>
-      </div>
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee__track">
-          <span>STRUCTURE BEFORE SURFACE</span>
+        <div className="manifesto__colophon" aria-hidden="true">
+          <span>OBJECT</span>
           <i />
-          <span>BEHAVIOUR BELONGS TO THE MODEL</span>
+          <span>REPRESENTATION</span>
           <i />
-          <span>OBSERVATION BEFORE CLAIM</span>
+          <span>CONSTRUCTION</span>
           <i />
-          <span>STRUCTURE BEFORE SURFACE</span>
-          <i />
-          <span>BEHAVIOUR BELONGS TO THE MODEL</span>
-          <i />
-          <span>OBSERVATION BEFORE CLAIM</span>
-          <i />
+          <span>EVIDENCE</span>
         </div>
       </div>
     </section>

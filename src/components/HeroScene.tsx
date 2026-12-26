@@ -3,6 +3,8 @@ import type { IslandHandle, IslandLook, IslandMetrics, IslandView } from "../thr
 
 type HeroSceneProps = {
   reducedMotion: boolean;
+  look: IslandLook;
+  onLookChange: (look: IslandLook) => void;
 };
 
 const LOOK_OPTIONS: { id: IslandLook; label: string }[] = [
@@ -18,16 +20,15 @@ const VIEW_OPTIONS: { id: IslandView; label: string }[] = [
   { id: "mill", label: "磨坊" },
 ];
 
-export default function HeroScene({ reducedMotion }: HeroSceneProps) {
+export default function HeroScene({ reducedMotion, look, onLookChange }: HeroSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<IslandHandle | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const [look, setLook] = useState<IslandLook>("dusk");
   const [view, setView] = useState<IslandView>("overview");
   const [paused, setPaused] = useState(reducedMotion);
   const [metrics, setMetrics] = useState<IslandMetrics>({
-    look: "dusk",
+    look,
     lookRecord: "style-lantern-festival-riverside",
     fov: 31,
     calls: 0,
@@ -69,10 +70,9 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
     };
   }, [reducedMotion]);
 
-  function selectLook(next: IslandLook) {
-    setLook(next);
-    handleRef.current?.setLook(next);
-  }
+  useEffect(() => {
+    handleRef.current?.setLook(look);
+  }, [look]);
 
   function selectView(next: IslandView) {
     setView(next);
@@ -91,7 +91,7 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
   }
 
   return (
-    <div className={`hero-stage ${failed ? "has-failed" : ""}`}>
+    <div className={`hero-stage ${failed ? "has-failed" : ""} ${look === "tilt" ? "is-tilt" : ""}`}>
       <canvas
         ref={canvasRef}
         className={`hero-canvas ${ready ? "is-ready" : ""}`}
@@ -99,44 +99,53 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
         tabIndex={-1}
       />
 
+      {look === "tilt" ? (
+        <>
+          <div className="hero-tilt-band hero-tilt-band--top" aria-hidden="true" />
+          <div className="hero-tilt-band hero-tilt-band--bottom" aria-hidden="true" />
+        </>
+      ) : null}
+
       {ready && !failed ? (
-        <div className="hero-telemetry" aria-live="polite">
-          <span className="hero-telemetry__record">{metrics.lookRecord}</span>
-          <span className="hero-telemetry__stats">
-            FOV {metrics.fov}° · {metrics.calls} CALLS · {(metrics.triangles / 1000).toFixed(1)}K
-            TRIS
-          </span>
+        <div className="hero-lens-caption" aria-live="polite">
+          <span>{metrics.lookRecord}</span>
+          <i aria-hidden="true">·</i>
+          <span>FOV {metrics.fov}°</span>
+          <i aria-hidden="true">·</i>
+          <span>{(metrics.triangles / 1000).toFixed(1)}k tris</span>
         </div>
       ) : null}
 
       {failed ? (
         <div className="hero-stage__fallback" role="status">
-          <p>当前浏览器没有启用 WebGL，实时三维岛屿无法显示。</p>
+          <p>当前浏览器未启用 WebGL，实时三维岛屿无法显示。</p>
           <p>页面其余内容、37 个研究与安装说明不受影响。</p>
         </div>
       ) : null}
 
-      <div className="hero-stage__controls">
-        <div className="hero-toolbar" role="group" aria-label="光影预设">
+      <div className="hero-dock">
+        <div className="hero-dock__group" role="group" aria-label="光影预设">
           {LOOK_OPTIONS.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`hero-chip ${look === item.id ? "is-active" : ""}`}
+              className={`hero-dock__btn ${look === item.id ? "is-active" : ""}`}
               aria-pressed={look === item.id}
-              onClick={() => selectLook(item.id)}
+              onClick={() => onLookChange(item.id)}
             >
               {item.label}
             </button>
           ))}
         </div>
 
-        <div className="hero-toolbar" role="group" aria-label="命名视角">
+        <span className="hero-dock__sep" aria-hidden="true" />
+
+        <div className="hero-dock__group" role="group" aria-label="命名视角">
           {VIEW_OPTIONS.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`hero-chip ${view === item.id ? "is-active" : ""}`}
+              className={`hero-dock__btn ${view === item.id ? "is-active" : ""}`}
               aria-pressed={view === item.id}
               onClick={() => selectView(item.id)}
             >
@@ -145,16 +154,18 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
           ))}
         </div>
 
-        <div className="hero-toolbar hero-toolbar--actions">
+        <span className="hero-dock__sep" aria-hidden="true" />
+
+        <div className="hero-dock__group">
           <button
             type="button"
-            className={`hero-chip ${paused ? "is-active" : ""}`}
+            className={`hero-dock__btn ${paused ? "is-active" : ""}`}
             aria-pressed={paused}
             onClick={togglePause}
           >
             {paused ? "继续" : "暂停"}
           </button>
-          <button type="button" className="scene-reset" onClick={handleReset}>
+          <button type="button" className="hero-dock__btn" onClick={handleReset}>
             重置
           </button>
         </div>

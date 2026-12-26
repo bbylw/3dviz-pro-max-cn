@@ -18,18 +18,41 @@ type StudiesProps = {
   onOpenFrame: (frames: ShowcaseFrame[], index: number, opener: HTMLButtonElement) => void;
 };
 
+// Curated 12 studies spanning all 5 chapters when viewing "All" (user can expand all 37 in one click)
+const CURATED_IDS = [
+  "village",
+  "heart",
+  "gears",
+  "svd",
+  "bloch",
+  "night-bridge",
+  "stag",
+  "chaos",
+  "optics",
+  "cottage",
+  "cavern",
+  "brain",
+];
+
 export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
   const [mode, setMode] = useState<"examples" | "showcase">("examples");
   const [chapterFilter, setChapterFilter] = useState<"all" | ExampleChapterId>("all");
+  const [showAll, setShowAll] = useState(false);
   const [showcaseFilter, setShowcaseFilter] = useState<"all" | ShowcaseCategory>("all");
   const [activeFrameIdx, setActiveFrameIdx] = useState(0);
   const [loupe, setLoupe] = useState(false);
   const lens = useRef<HTMLSpanElement | null>(null);
 
   const visibleExamples = useMemo(() => {
-    if (chapterFilter === "all") return exampleStudies;
-    return exampleStudies.filter((item) => item.chapter === chapterFilter);
-  }, [chapterFilter]);
+    if (chapterFilter !== "all") {
+      return exampleStudies.filter((item) => item.chapter === chapterFilter);
+    }
+    if (showAll) return exampleStudies;
+    const curated = CURATED_IDS.map((id) => exampleStudies.find((s) => s.id === id)).filter(
+      (s): s is ExampleStudy => Boolean(s),
+    );
+    return curated;
+  }, [chapterFilter, showAll]);
 
   const activeChapterMeta = useMemo(
     () => exampleChapters.find((c) => c.id === chapterFilter) ?? null,
@@ -57,12 +80,12 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
   }
 
   return (
-    <section id="studies" className="chapter specimens">
+    <section id="studies" className="chapter specimens chamber--gallery">
       <div className="container">
         <div className="chapter__meta">
           <span>05</span>
           <span>STUDIES</span>
-          <span>37 LIVE STUDIES / 21 GPU FRAMES</span>
+          <span>37 LIVE STUDIES · 21 GPU FRAMES</span>
         </div>
 
         <div className="specimens__head">
@@ -72,8 +95,8 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
             摊在桌上。
           </h2>
           <p>
-            一边是 37 个可独立打开的 Three.js 研究（附提示词、控制项与限制），另一边是 21 帧由
-            Headless Chromium 在真实 GPU 上捕获的无裁切展示帧。
+            白昼展厅陈列 37 个可运行 Three.js 研究；切换至 21
+            帧展示画廊即可进入暗房观片台，无文字遮挡地检视每一帧真实 GPU 输出。
           </p>
         </div>
 
@@ -104,8 +127,7 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
           >
             <strong>21</strong>
             <span>
-              真实 GPU 展示画廊
-              <small>SHOWCASE FRAMES</small>
+              暗房真实 GPU 帧<small>DARKROOM FRAMES</small>
             </span>
           </button>
         </div>
@@ -159,56 +181,80 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
             ) : (
               <div className="chapter-banner">
                 <span>
-                  所有静帧均为真实 GPU 渲染捕获。解剖与生理类 7 个研究使用 BodyParts3D（CC BY-SA 2.1
-                  Japan）托管几何，点击卡片后可按需加载在线 3D 场景。
+                  {showAll ? "已展开全部 37 个可运行研究。" : "默认精选 12 个跨章节代表作。"}
+                  解剖与生理类 7 项采用 BodyParts3D（CC BY-SA 2.1 Japan）托管几何，点击卡片按需加载
+                  3D 场景。
                 </span>
               </div>
             )}
 
             <div className="study-grid">
-              {visibleExamples.map((study) => (
-                <article key={study.id} className="study-card">
-                  <button
-                    type="button"
-                    className="study-card__media"
-                    onClick={(event) => onOpenStudy(study, event.currentTarget)}
-                    aria-label={`打开研究：${study.titleZh}`}
+              {visibleExamples.map((study, index) => {
+                const isFeatured = chapterFilter === "all" && !showAll && index === 0;
+                return (
+                  <article
+                    key={study.id}
+                    className={`study-card ${isFeatured ? "study-card--featured" : ""}`}
                   >
-                    <img
-                      src={study.image}
-                      alt={`${study.titleZh}（${study.titleEn}）`}
-                      width={640}
-                      height={360}
-                      loading="lazy"
-                    />
-                    <span className="study-card__id">{study.id}</span>
-                    {study.bodyParts3d ? (
-                      <span className="study-card__license">BodyParts3D</span>
-                    ) : null}
-                  </button>
+                    <button
+                      type="button"
+                      className="study-card__media"
+                      onClick={(event) => onOpenStudy(study, event.currentTarget)}
+                      aria-label={`打开研究：${study.titleZh}`}
+                    >
+                      <img
+                        src={study.image}
+                        alt={`${study.titleZh}（${study.titleEn}）`}
+                        width={640}
+                        height={360}
+                        loading="lazy"
+                      />
+                      <span className="study-card__pill" aria-hidden="true">
+                        打开 3D ↗
+                      </span>
+                      {study.bodyParts3d ? (
+                        <span className="study-card__license">BodyParts3D</span>
+                      ) : null}
+                    </button>
 
-                  <div className="study-card__body">
-                    <div className="study-card__titles">
-                      <h3>{study.titleZh}</h3>
+                    <div className="study-card__body">
+                      <div className="study-card__titles">
+                        <h3>{study.titleZh}</h3>
+                        <span className="study-card__id">{study.id}</span>
+                      </div>
                       <small>{study.titleEn}</small>
+                      <p>{study.blurb}</p>
+                      <div className="study-card__actions">
+                        <button
+                          type="button"
+                          className="study-card__open"
+                          onClick={(event) => onOpenStudy(study, event.currentTarget)}
+                        >
+                          查看研究
+                        </button>
+                        <a href={study.docUrl} target="_blank" rel="noreferrer">
+                          提示词与限制 ↗
+                        </a>
+                      </div>
                     </div>
-                    <p>{study.blurb}</p>
-                    <div className="study-card__actions">
-                      <button
-                        type="button"
-                        className="study-card__open"
-                        onClick={(event) => onOpenStudy(study, event.currentTarget)}
-                      >
-                        打开 3D 研究
-                      </button>
-                      <a href={study.docUrl} target="_blank" rel="noreferrer">
-                        提示词与限制 ↗
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
+
+            {chapterFilter === "all" ? (
+              <div className="study-expand">
+                <button
+                  type="button"
+                  className="button button--ghost"
+                  onClick={() => setShowAll((prev) => !prev)}
+                >
+                  {showAll
+                    ? "收起至精选 12 项 ↑"
+                    : `展开全部 37 个研究（还有 ${exampleStudies.length - CURATED_IDS.length} 个）↓`}
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : (
           <div id="studies-panel-showcase" role="tabpanel" aria-labelledby="studies-tab-showcase">
@@ -235,11 +281,12 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                 target="_blank"
                 rel="noreferrer"
               >
-                查看捕获日志与 SHA-256 ↗
+                捕获日志与 SHA-256 ↗
               </a>
             </div>
 
-            <div className="specimen">
+            {/* Embedded darkroom optical viewer — zero text obscuring the artwork */}
+            <div className="darkroom-viewer">
               <button
                 type="button"
                 className="specimen__main"
@@ -261,28 +308,36 @@ export default function Studies({ onOpenStudy, onOpenFrame }: StudiesProps) {
                   style={{ backgroundImage: `url(${currentFrame.src})` }}
                   aria-hidden="true"
                 />
-                <span className="specimen__top">
-                  <span>
-                    PLATE {String(safeIdx + 1).padStart(2, "0")} /{" "}
-                    {String(visibleFrames.length).padStart(2, "0")} · {currentFrame.sourceLabel}
-                  </span>
-                  <span>{currentFrame.tier}</span>
-                </span>
-                <span className="specimen__bottom">
-                  <span>
-                    <strong>{currentFrame.title}</strong>
-                    <small>{currentFrame.lookOrRecipe}</small>
-                  </span>
-                  <span>{currentFrame.caption}</span>
-                  <em>OPEN FRAME ↗</em>
+                <span className="specimen__index-tag">
+                  {String(safeIdx + 1).padStart(2, "0")} /{" "}
+                  {String(visibleFrames.length).padStart(2, "0")}
                 </span>
               </button>
 
-              {currentFrame.note ? (
-                <p className="specimen__caveat">说明：{currentFrame.note}</p>
-              ) : null}
+              <div className="specimen__placard">
+                <div className="specimen__placard-title">
+                  <strong>{currentFrame.title}</strong>
+                  <span>{currentFrame.en}</span>
+                </div>
+                <p className="specimen__placard-caption">{currentFrame.caption}</p>
+                <div className="specimen__placard-meta">
+                  <span>{currentFrame.sourceLabel}</span>
+                  <code>{currentFrame.lookOrRecipe}</code>
+                  <span>{currentFrame.tier}</span>
+                  <button
+                    type="button"
+                    className="specimen__open-btn"
+                    onClick={(event) => onOpenFrame(visibleFrames, safeIdx, event.currentTarget)}
+                  >
+                    全屏检视 ↗
+                  </button>
+                </div>
+                {currentFrame.note ? (
+                  <p className="specimen__caveat">说明：{currentFrame.note}</p>
+                ) : null}
+              </div>
 
-              <div className="specimen__rail" role="tablist" aria-label="21 帧真实 GPU 展示缩略图">
+              <div className="specimen__rail" role="tablist" aria-label="21 帧真实 GPU 接触表">
                 {visibleFrames.map((frame, index) => (
                   <button
                     key={frame.id}

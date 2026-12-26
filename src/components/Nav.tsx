@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { chapters } from "../data/chapters";
 import { UPSTREAM_REPO, UPSTREAM_SITE } from "../data/site";
+import type { IslandLook } from "../three/island";
 import Mark from "./Mark";
 
-export default function Nav() {
+type NavProps = {
+  heroLook: IslandLook;
+};
+
+const DARK_CHAPTERS = new Set(["atlas", "limits"]);
+
+export default function Nav({ heroLook }: NavProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState("manifesto");
+  const [active, setActive] = useState("top");
   const [progress, setProgress] = useState(0);
   const firstLink = useRef<HTMLAnchorElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
@@ -18,7 +25,10 @@ export default function Nav() {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-      setScrolled(window.scrollY > 24);
+      setScrolled(window.scrollY > 36);
+      if (window.scrollY < window.innerHeight * 0.45) {
+        setActive("top");
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -32,8 +42,9 @@ export default function Nav() {
   }, []);
 
   useEffect(() => {
-    const sections = chapters
-      .map((chapter) => document.getElementById(chapter.id))
+    const ids = ["top", ...chapters.map((chapter) => chapter.id)];
+    const sections = ids
+      .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => Boolean(section));
     if (!sections.length) return;
     const observer = new IntersectionObserver(
@@ -43,7 +54,7 @@ export default function Nav() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: "-38% 0px -52% 0px", threshold: [0, 0.2, 0.6] },
+      { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.2, 0.5] },
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
@@ -81,11 +92,12 @@ export default function Nav() {
     wasOpen.current = open;
   }, [open]);
 
+  const isDark = open || DARK_CHAPTERS.has(active) || (active === "top" && heroLook === "night");
   const activeChapter = chapters.find((chapter) => chapter.id === active) ?? chapters[0];
 
   return (
     <>
-      <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
+      <header className={`nav ${scrolled ? "is-scrolled" : ""} ${isDark ? "is-dark" : ""}`}>
         <span className="nav__progress" style={{ transform: `scaleX(${progress})` }} />
         <a className="nav__brand" href="#top" aria-label="3Dviz Pro Max 首页">
           <Mark className="nav__mark" />
@@ -111,7 +123,7 @@ export default function Nav() {
 
         <div className="nav__right">
           <span className="nav__active">
-            {activeChapter.index} / {activeChapter.en}
+            {active === "top" ? "00 / ATELIER" : `${activeChapter.index} / ${activeChapter.en}`}
           </span>
           <button
             ref={toggleRef}
@@ -137,8 +149,8 @@ export default function Nav() {
         inert={!open}
       >
         <div className="index__top">
-          <span>3DVIZ / INDEX / 2026</span>
-          <span>SPATIAL INSTRUMENT</span>
+          <span>3DVIZ · ATELIER INDEX</span>
+          <span>2026</span>
         </div>
         <div className="index__body">
           <nav className="index__list" aria-label="全站索引">
@@ -185,16 +197,16 @@ export default function Nav() {
             </dl>
             <div className="index__links">
               <a className="index__source" href={UPSTREAM_REPO} target="_blank" rel="noreferrer">
-                GITHUB / SOURCE ↗
+                GITHUB ↗
               </a>
               <a className="index__source" href={UPSTREAM_SITE} target="_blank" rel="noreferrer">
-                3DVIZ.DEV / EN ↗
+                3DVIZ.DEV ↗
               </a>
             </div>
           </aside>
         </div>
         <div className="index__bottom">
-          <span>SCROLL / OR / JUMP</span>
+          <span>LIGHT ROOM · DARKROOM</span>
           <span>3DVIZ PRO MAX · MIT</span>
         </div>
       </div>

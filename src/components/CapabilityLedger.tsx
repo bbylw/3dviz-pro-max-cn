@@ -13,30 +13,30 @@ import {
 const plates: Record<string, { src: string; frame: string; caption: string }> = {
   recipes: {
     src: showcaseUrl("coupled-gears-studio.webp"),
-    frame: "PLATE 01 / 04",
-    caption: "COUPLED GEARS / RECIPE.COUPLED-GEARS",
+    frame: "01 / 04",
+    caption: "耦合齿轮 · recipe.coupled-gears",
   },
   knowledge: {
     src: showcaseUrl("bloch-ball-linear-algebra.webp"),
-    frame: "PLATE 02 / 04",
-    caption: "TECHNICAL ILLUSTRATION / 440 RECORDS",
+    frame: "02 / 04",
+    caption: "技术插画 · 440 条编辑审阅知识",
   },
   kits: {
     src: showcaseUrl("timber-cottage-t3-closeup.webp"),
-    frame: "PLATE 03 / 04",
-    caption: "T3 TIMBER COTTAGE / BLENDER BAKE",
+    frame: "03 / 04",
+    caption: "T3 木构小屋 · Blender 烘焙主视觉",
   },
   styles: {
     src: showcaseUrl("village-night-lantern-river.jpg"),
-    frame: "PLATE 04 / 04",
-    caption: "NIGHT LANTERN / STYLE DEFAULTS",
+    frame: "04 / 04",
+    caption: "灯笼夜河 · 命名风格数值默认",
   },
 };
 
 const KIT_GROUPS: KitBlueprint["group"][] = ["buildings", "props", "nature", "creatures", "gltf"];
 
 export default function CapabilityLedger() {
-  const [active, setActive] = useState<(typeof capabilityTabs)[number]["id"]>("recipes");
+  const [active, setActive] = useState<(typeof capabilityTabs)[number]["id"]>("styles");
   const [selectedKind, setSelectedKind] = useState<string>(knowledgeKinds[0].id);
   const current = capabilityTabs.find((tab) => tab.id === active) ?? capabilityTabs[0];
   const plate = plates[current.id];
@@ -53,7 +53,7 @@ export default function CapabilityLedger() {
   }
 
   return (
-    <section id="instruments" className="chapter instruments">
+    <section id="instruments" className="chapter instruments chamber--stone">
       <div className="container">
         <div className="chapter__meta">
           <span>02</span>
@@ -68,8 +68,8 @@ export default function CapabilityLedger() {
             是一套可检索的判断。
           </h2>
           <p>
-            配方、知识、套件与风格全部来自上游
-            catalog-summary.json。它们可以被搜索、改写与质疑——加速决策，但不替代视觉判断。
+            配方、知识、套件与风格全部对齐上游
+            catalog-summary.json。它们像建筑工作室的材质样板柜——供挑选、改写与质疑。
           </p>
         </div>
 
@@ -107,10 +107,10 @@ export default function CapabilityLedger() {
           <div className="instrument__left">
             <figure className="instrument__plate">
               <img src={plate.src} alt={plate.caption} width={1600} height={900} />
-              <span className="instrument__frame">{plate.frame}</span>
-              <span className="instrument__caption">{plate.caption}</span>
-              <span className="instrument__corner instrument__corner--tl" aria-hidden="true" />
-              <span className="instrument__corner instrument__corner--br" aria-hidden="true" />
+              <figcaption>
+                <span>{plate.frame}</span>
+                <span>{plate.caption}</span>
+              </figcaption>
             </figure>
 
             <a
@@ -119,14 +119,13 @@ export default function CapabilityLedger() {
               target="_blank"
               rel="noreferrer"
             >
-              <span>浏览上游 {current.label} 原始目录</span>
-              <span aria-hidden="true">↗</span>
+              浏览上游 {current.label} 原始目录 ↗
             </a>
           </div>
 
           <div className="instrument__info">
             <span className="instrument__unit">
-              {current.count} {current.unit} / {current.en}
+              {current.count} {current.unit} · {current.en}
             </span>
             <h3>{current.label}</h3>
             <p className="instrument__blurb">{current.blurb}</p>
@@ -227,27 +226,26 @@ export default function CapabilityLedger() {
             {current.id === "styles" ? (
               <div className="styles-panel">
                 {namedStyles.map((style) => (
-                  <article key={style.id} className="style-card">
-                    <div className="style-card__head">
-                      <div>
+                  <article key={style.id} className="style-board">
+                    <div className="style-board__strip" aria-hidden="true">
+                      {style.swatch.map((hex) => (
+                        <i key={hex} style={{ background: hex }} />
+                      ))}
+                    </div>
+                    <div className="style-board__content">
+                      <div className="style-board__head">
                         <h4>{style.label}</h4>
                         <small>{style.id}</small>
                       </div>
-                      <div className="style-card__swatches" aria-hidden="true">
-                        {style.swatch.map((hex) => (
-                          <i key={hex} style={{ background: hex }} />
-                        ))}
+                      <div className="style-board__specs">
+                        <span>
+                          {style.toneMapping} · 曝光 {style.exposure}
+                        </span>
+                        <span>FOV {style.fov}</span>
+                        <span>雾：{style.fog}</span>
                       </div>
+                      <p>{style.note}</p>
                     </div>
-                    <div className="style-card__specs">
-                      <span>
-                        {style.toneMapping} · 曝光 {style.exposure}
-                      </span>
-                      <span>FOV {style.fov}</span>
-                      <span>雾效：{style.fog}</span>
-                      <span>{style.post}</span>
-                    </div>
-                    <p>{style.note}</p>
                   </article>
                 ))}
               </div>
