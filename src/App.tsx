@@ -17,8 +17,8 @@ import type { ShowcaseFrame } from "./data/site";
 import type { IslandLook, RenderPass } from "./three/island";
 
 const PASS_THEME_COLOR: Record<RenderPass, string> = {
-  studio: "#eceee9",
-  clay: "#dfddd6",
+  studio: "#f2f1ec",
+  clay: "#e9e3d9",
   wire: "#071324",
 };
 
