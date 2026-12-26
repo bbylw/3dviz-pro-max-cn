@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  base: "/3dviz-pro-max-cn/",
+  base: "/",
   plugins: [react()],
   build: {
     target: "es2022",

@@ -177,7 +177,7 @@ pnpm build      # 类型检查并构建到 dist/
 pnpm preview    # 预览构建结果
 ```
 
-页面部署在 GitHub Pages 的项目路径下，构建基址为 `/3dviz-pro-max-cn/`。
+页面部署在 GitHub Pages，通过自定义域名 `https://3dviz.ndjp.net/` 访问，构建基址为 `/`。
 
 ## 许可与素材
 
