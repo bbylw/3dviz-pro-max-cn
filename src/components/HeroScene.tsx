@@ -38,22 +38,12 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
 
   return (
     <div className={`hero-stage ${failed ? "has-failed" : ""}`}>
-      <div className="hero-stage__grid" aria-hidden="true" />
       <canvas
         ref={canvasRef}
         className={`hero-canvas ${ready ? "is-ready" : ""}`}
         aria-hidden="true"
         tabIndex={-1}
       />
-
-      <div className="hero-stage__top">
-        <span>SPECIMEN 001</span>
-        <span>FLOATING FIELD / 2026</span>
-      </div>
-
-      <span className="hero-stage__vertical" aria-hidden="true">
-        TERRAIN · MASS · LIGHT · EVIDENCE
-      </span>
 
       {failed ? (
         <div className="hero-stage__fallback" role="status">
@@ -62,7 +52,7 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
         </div>
       ) : null}
 
-      <div className="hero-stage__bottom">
+      <div className="hero-stage__controls">
         <div className="scene-hint">
           <span className="scene-hint__line" aria-hidden="true" />
           <span>拖动环绕</span>
@@ -71,11 +61,6 @@ export default function HeroScene({ reducedMotion }: HeroSceneProps) {
         <button type="button" className="scene-reset" onClick={() => handleRef.current?.reset()}>
           重置视角
         </button>
-      </div>
-
-      <div className="hero-stage__caption">
-        <span>01</span>
-        <p>程序化岛屿 / 实时渲染 / 可交互</p>
       </div>
     </div>
   );

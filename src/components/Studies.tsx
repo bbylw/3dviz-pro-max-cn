@@ -1,147 +1,121 @@
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { looks, studies, type Study } from "../data/site";
-import Reveal from "./Reveal";
-import SectionHeader from "./SectionHeader";
+
+const frames: Study[] = [
+  ...studies,
+  ...looks.map((look) => ({
+    id: `look-${look.id}`,
+    src: look.src,
+    title: look.label,
+    en: look.en,
+    caption: look.caption,
+    meta: `LOOK / ${look.note}`,
+    span: "wide" as const,
+  })),
+];
 
 type StudiesProps = {
   onOpen: (study: Study, opener: HTMLButtonElement) => void;
 };
 
 export default function Studies({ onOpen }: StudiesProps) {
-  const [activeLook, setActiveLook] = useState(looks[0].id);
-  const look = looks.find((item) => item.id === activeLook) ?? looks[0];
+  const [active, setActive] = useState(0);
+  const [loupe, setLoupe] = useState(false);
+  const lens = useRef<HTMLSpanElement | null>(null);
+  const current = frames[active];
+
+  function onPointerMove(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const node = lens.current;
+    if (!node) return;
+    node.style.left = `${x}px`;
+    node.style.top = `${y}px`;
+    node.style.backgroundPosition = `${(x / rect.width) * 100}% ${(y / rect.height) * 100}%`;
+  }
 
   return (
-    <section id="studies" className="section studies">
+    <section id="specimens" className="chapter specimens">
       <div className="container">
-        <SectionHeader
-          index="05"
-          label="STUDIES / 真实帧"
-          aside="VISUAL INSPIRATION, NOT A BENCHMARK"
-          title={
-            <>
-              先看真实运行的帧，
-              <br />
-              再谈它像不像。
-            </>
-          }
-          intro="每张画面都由 Headless Chromium 在真实 GPU 上捕获，1920×1080，无裁剪、无修饰。它们展示能力，也保留边界。"
-        />
+        <div className="chapter__meta">
+          <span>05</span>
+          <span>SPECIMENS</span>
+          <span>REAL FRAMES / NO RETOUCH</span>
+        </div>
 
-        <Reveal className="look-study">
-          <div className="look-study__copy">
-            <span className="look-study__eyebrow">SAME ISLAND / THREE LOOKS</span>
-            <h3>
-              同一座岛，
-              <br />
-              三种看世界的方法。
-            </h3>
-            <p>
-              换一套光，不是换一个滤镜。黄昏、阴天与移轴改变的是主光、遮蔽、镜头和观看距离；
-              岛屿本身没有被重做。
-            </p>
-            <div className="look-tabs" role="tablist" aria-label="同一场景的三种观看方式">
-              {looks.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeLook === item.id}
-                  aria-controls="look-frame"
-                  tabIndex={activeLook === item.id ? 0 : -1}
-                  className={`look-tab ${activeLook === item.id ? "is-active" : ""}`}
-                  onClick={() => setActiveLook(item.id)}
-                >
-                  <span className="look-tab__index">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="look-tab__label">{item.label}</span>
-                  <span className="look-tab__en">{item.en}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <figure className="look-frame" id="look-frame" role="tabpanel">
-            <div className="look-frame__media">
-              {looks.map((item) => (
-                <img
-                  key={item.id}
-                  src={item.src}
-                  alt={`${item.label}光线下的幻想村庄：${item.caption}`}
-                  className={activeLook === item.id ? "is-active" : ""}
-                  loading="lazy"
-                  decoding="async"
-                  width={1600}
-                  height={900}
-                />
-              ))}
-              <span className="frame-corner frame-corner--tl" aria-hidden="true" />
-              <span className="frame-corner frame-corner--tr" aria-hidden="true" />
-              <span className="frame-corner frame-corner--bl" aria-hidden="true" />
-              <span className="frame-corner frame-corner--br" aria-hidden="true" />
-              <span className="look-frame__badge">
-                LIVE CAPTURE / 05—
-                {String(looks.findIndex((item) => item.id === activeLook) + 1).padStart(2, "0")}
-              </span>
-            </div>
-            <figcaption className="look-frame__caption" aria-live="polite">
-              <div>
-                <span>{look.label}</span>
-                <strong>{look.note}</strong>
-              </div>
-              <p>{look.caption}</p>
-            </figcaption>
-          </figure>
-        </Reveal>
-
-        <div className="gallery-head">
-          <div>
-            <span className="gallery-head__eyebrow">CONTACT SHEET / 10 OF 21</span>
-            <h3>把渲染结果摊在桌上。</h3>
-          </div>
+        <div className="specimens__head">
+          <h2>
+            把渲染结果，
+            <br />
+            摊在桌上。
+          </h2>
           <p>
-            木构、石桥、齿轮、解剖式标注与数学对象被放进同一张联系表。每一帧都有自己的观看距离。
+            3 种观看方式，10 张研究帧。由 Headless Chromium 在真实 GPU 上捕获，
+            1920×1080，无裁剪、无修饰。
           </p>
         </div>
 
-        <div className="gallery-grid">
-          {studies.map((study, index) => (
-            <button
-              key={study.id}
-              type="button"
-              className={`study-card study-card--${study.span}`}
-              onClick={(event) => onOpen(study, event.currentTarget)}
-              aria-label={`查看${study.title}大图`}
-            >
-              <span className="study-card__media">
-                <img
-                  src={study.src}
-                  alt={`${study.title}：${study.caption}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={1600}
-                  height={900}
-                />
-                <span className="study-card__index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="study-card__open">查看大图</span>
+        <div className="specimen">
+          <button
+            type="button"
+            className="specimen__main"
+            onClick={(event) => onOpen(current, event.currentTarget)}
+            onPointerMove={onPointerMove}
+            onPointerEnter={() => setLoupe(true)}
+            onPointerLeave={() => setLoupe(false)}
+            aria-label={`查看${current.title}大图`}
+          >
+            <img
+              src={current.src}
+              alt={`${current.title}：${current.caption}`}
+              width={1600}
+              height={900}
+            />
+            <span
+              className={`specimen__lens ${loupe ? "is-on" : ""}`}
+              ref={lens}
+              style={{ backgroundImage: `url(${current.src})` }}
+              aria-hidden="true"
+            />
+            <span className="specimen__top">
+              <span>
+                PLATE {String(active + 1).padStart(2, "0")} /{" "}
+                {String(frames.length).padStart(2, "0")}
               </span>
-              <span className="study-card__body">
-                <span className="study-card__titles">
-                  <span className="study-card__title">{study.title}</span>
-                  <span className="study-card__en">{study.en}</span>
-                </span>
-                <span className="study-card__caption">{study.caption}</span>
-                <span className="study-card__meta">{study.meta}</span>
+              <span>{current.meta}</span>
+            </span>
+            <span className="specimen__bottom">
+              <span>
+                <strong>{current.title}</strong>
+                <small>{current.en}</small>
               </span>
-            </button>
-          ))}
+              <span>{current.caption}</span>
+              <em>OPEN FRAME</em>
+            </span>
+          </button>
+
+          <div className="specimen__rail" role="tablist" aria-label="研究帧">
+            {frames.map((frame, index) => (
+              <button
+                key={frame.id}
+                type="button"
+                role="tab"
+                aria-selected={index === active}
+                aria-label={`${frame.title}，第 ${index + 1} 帧`}
+                className={index === active ? "is-active" : ""}
+                onClick={() => setActive(index)}
+              >
+                <img src={frame.src} alt="" width={1600} height={900} loading="lazy" />
+                <span>{String(index + 1).padStart(2, "0")}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <p className="studies__note">
-          这 21
-          帧是视觉灵感，不是基准测试。部分村庄画面来自技能成形之前的旧试点版本，保留原始光线与界面痕迹；
-          不把历史素材包装成当前运行时的证明。
+        <p className="specimens__note">
+          这些帧是视觉灵感，不是基准测试。部分村庄画面来自技能成形之前的旧试点版本；不把历史素材包装成当前运行时的证明。
         </p>
       </div>
     </section>

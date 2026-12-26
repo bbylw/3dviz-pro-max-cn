@@ -1,13 +1,13 @@
-import { navItems } from "../data/site";
+import { chapters } from "../data/chapters";
 import Mark from "./Mark";
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="footer">
       <div className="container">
-        <div className="site-footer__top">
-          <div className="site-footer__brand">
-            <Mark className="site-footer__mark" />
+        <div className="footer__top">
+          <div className="footer__statement">
+            <Mark className="footer__mark" />
             <p>
               一句话，
               <br />
@@ -15,17 +15,18 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="site-footer__columns">
+          <div className="footer__columns">
             <div>
-              <h4>浏览</h4>
-              {navItems.map((item) => (
-                <a key={item.id} href={`#${item.id}`}>
-                  {item.label}
+              <h4>INDEX</h4>
+              {chapters.map((chapter) => (
+                <a key={chapter.id} href={`#${chapter.id}`}>
+                  <span>{chapter.index}</span>
+                  {chapter.label}
                 </a>
               ))}
             </div>
             <div>
-              <h4>资源</h4>
+              <h4>SOURCE</h4>
               <a href="https://github.com/viettranx/3dviz-pro-max" target="_blank" rel="noreferrer">
                 GitHub
               </a>
@@ -52,7 +53,7 @@ export default function Footer() {
               </a>
             </div>
             <div>
-              <h4>技术</h4>
+              <h4>STACK</h4>
               <span>vite-plus 1.12</span>
               <span>React 19.3</span>
               <span>Three.js 0.188</span>
@@ -61,15 +62,15 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="site-footer__wordmark" aria-hidden="true">
+        <div className="footer__word" aria-hidden="true">
           <span>3DVIZ</span>
-          <span>PRO MAX</span>
+          <em>PRO MAX</em>
         </div>
 
-        <div className="site-footer__bottom">
-          <p>© 2026 3Dviz Pro Max · MIT</p>
-          <p>场景帧为真实 GPU 捕获；第三方素材保留各自条款。</p>
-          <a href="#top">回到顶部</a>
+        <div className="footer__bottom">
+          <p>© 2026 3DVIZ PRO MAX / MIT</p>
+          <p>真实 GPU 捕获 / 第三方素材保留各自条款</p>
+          <a href="#top">TOP</a>
         </div>
       </div>
     </footer>

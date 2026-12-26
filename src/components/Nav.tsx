@@ -1,32 +1,48 @@
-import { useEffect, useState } from "react";
-import { navItems } from "../data/site";
+import { useEffect, useRef, useState } from "react";
+import { chapters } from "../data/chapters";
 import Mark from "./Mark";
 
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("manifesto");
+  const [progress, setProgress] = useState(0);
+  const firstLink = useRef<HTMLAnchorElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      setScrolled(window.scrollY > 24);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.getElementById(item.id))
-      .filter((node): node is HTMLElement => Boolean(node));
+    const sections = chapters
+      .map((chapter) => document.getElementById(chapter.id))
+      .filter((section): section is HTMLElement => Boolean(section));
     if (!sections.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.2, 0.5] },
+      { rootMargin: "-38% 0px -52% 0px", threshold: [0, 0.2, 0.6] },
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
@@ -35,59 +51,77 @@ export default function Nav() {
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
+    const main = document.getElementById("main");
+    const footer = document.querySelector<HTMLElement>(".footer");
     document.body.style.overflow = "hidden";
+    main?.setAttribute("inert", "");
+    footer?.setAttribute("inert", "");
+    const focusTimer = window.setTimeout(() => {
+      const target =
+        firstLink.current ??
+        document.querySelector<HTMLAnchorElement>("#site-index .index__list a");
+      target?.focus();
+    }, 80);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previous;
+      main?.removeAttribute("inert");
+      footer?.removeAttribute("inert");
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open && wasOpen.current) toggleRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  const activeChapter = chapters.find((chapter) => chapter.id === active) ?? chapters[0];
+
   return (
     <>
-      <header className={`site-nav ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
-        <div className="site-nav__inner">
-          <a className="brand" href="#top" aria-label="回到顶部" onClick={() => setOpen(false)}>
-            <Mark className="brand__mark" />
-            <span className="brand__type">
-              <b>3DVIZ</b>
-              <span>PRO MAX</span>
-            </span>
-          </a>
+      <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
+        <span className="nav__progress" style={{ transform: `scaleX(${progress})` }} />
+        <a className="nav__brand" href="#top" aria-label="3Dviz Pro Max 首页">
+          <Mark className="nav__mark" />
+          <span>
+            <strong>3DVIZ</strong>
+            <small>PRO MAX</small>
+          </span>
+        </a>
 
-          <nav className="nav-links" aria-label="主要导航">
-            {navItems.map((item, index) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={active === item.id ? "is-active" : ""}
-                aria-current={active === item.id ? "true" : undefined}
-              >
-                <span className="nav-links__index">{String(index + 1).padStart(2, "0")}</span>
-                {item.label}
-              </a>
-            ))}
-          </nav>
+        <nav className="nav__links" aria-label="章节">
+          {chapters.map((chapter) => (
+            <a
+              key={chapter.id}
+              href={`#${chapter.id}`}
+              className={chapter.id === active ? "is-active" : ""}
+              aria-current={chapter.id === active ? "true" : undefined}
+            >
+              <span>{chapter.index}</span>
+              {chapter.label}
+            </a>
+          ))}
+        </nav>
 
-          <div className="nav-meta">
-            <span className="status-dot" aria-hidden="true" />
-            <span>v0.1.0</span>
-            <span className="nav-meta__sep">/</span>
-            <span>MIT</span>
-          </div>
-
+        <div className="nav__right">
+          <span className="nav__active">
+            {activeChapter.index} / {activeChapter.en}
+          </span>
           <button
+            ref={toggleRef}
             type="button"
-            className="menu-toggle"
+            className={`nav__toggle ${open ? "is-open" : ""}`}
             aria-expanded={open}
-            aria-controls="mobile-menu"
+            aria-controls="site-index"
             onClick={() => setOpen((value) => !value)}
           >
-            <span className="menu-toggle__label">{open ? "关闭" : "目录"}</span>
-            <span className="menu-toggle__lines" aria-hidden="true">
+            <span className="nav__toggle-label">{open ? "关闭" : "索引"}</span>
+            <span className="nav__toggle-lines" aria-hidden="true">
               <i />
               <i />
             </span>
@@ -96,27 +130,67 @@ export default function Nav() {
       </header>
 
       <div
-        id="mobile-menu"
-        className={`mobile-menu ${open ? "is-visible" : ""}`}
+        id="site-index"
+        className={`index ${open ? "is-open" : ""}`}
         aria-hidden={!open}
         inert={!open}
       >
-        <div className="mobile-menu__inner">
-          <p className="mobile-menu__eyebrow">INDEX / 2026</p>
-          <nav aria-label="移动端导航">
-            {navItems.map((item, index) => (
-              <a key={item.id} href={`#${item.id}`} onClick={() => setOpen(false)}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {item.label}
+        <div className="index__top">
+          <span>3DVIZ / INDEX / 2026</span>
+          <span>SPATIAL INSTRUMENT</span>
+        </div>
+        <div className="index__body">
+          <nav className="index__list" aria-label="全站索引">
+            {chapters.map((chapter, i) => (
+              <a
+                key={chapter.id}
+                ref={i === 0 ? firstLink : undefined}
+                href={`#${chapter.id}`}
+                onClick={() => setOpen(false)}
+                className={chapter.id === active ? "is-active" : ""}
+              >
+                <span className="index__num">{chapter.index}</span>
+                <span className="index__zh">{chapter.label}</span>
+                <span className="index__en">{chapter.en}</span>
+                <span className="index__dot" aria-hidden="true" />
               </a>
             ))}
           </nav>
-          <div className="mobile-menu__foot">
-            <p>一句话，造一个世界。</p>
-            <a href="#install" onClick={() => setOpen(false)}>
-              安装技能
+          <aside className="index__aside">
+            <p className="index__statement">
+              不是画面先成立。
+              <br />
+              是对象、结构、证据
+              <br />
+              先成立。
+            </p>
+            <dl>
+              <div>
+                <dt>DIRECTIONS</dt>
+                <dd>24</dd>
+              </div>
+              <div>
+                <dt>RECIPES</dt>
+                <dd>223</dd>
+              </div>
+              <div>
+                <dt>CAPTURES</dt>
+                <dd>21</dd>
+              </div>
+            </dl>
+            <a
+              className="index__source"
+              href="https://github.com/viettranx/3dviz-pro-max"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GITHUB / SOURCE
             </a>
-          </div>
+          </aside>
+        </div>
+        <div className="index__bottom">
+          <span>SCROLL / OR / JUMP</span>
+          <span>3DVIZ PRO MAX · MIT</span>
         </div>
       </div>
     </>

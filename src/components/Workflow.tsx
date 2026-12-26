@@ -1,105 +1,112 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { steps } from "../data/site";
-import Reveal from "./Reveal";
-import SectionHeader from "./SectionHeader";
 
 export default function Workflow() {
+  const section = useRef<HTMLElement | null>(null);
+  const track = useRef<HTMLDivElement | null>(null);
+  const bar = useRef<HTMLSpanElement | null>(null);
+  const activeRef = useRef(0);
   const [active, setActive] = useState(0);
-  const step = steps[active];
 
-  function onRailKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    event.preventDefault();
-    const next =
-      event.key === "ArrowRight" ? Math.min(steps.length - 1, active + 1) : Math.max(0, active - 1);
-    setActive(next);
-    document.getElementById(`step-${next}`)?.focus();
-  }
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const node = section.current;
+      const trackNode = track.current;
+      if (!node || !trackNode) return;
+
+      if (window.innerWidth <= 900) {
+        trackNode.style.transform = "";
+        if (bar.current) bar.current.style.transform = "scaleX(0)";
+        return;
+      }
+
+      const travel = node.offsetHeight - window.innerHeight;
+      const progress = Math.min(1, Math.max(0, -node.getBoundingClientRect().top / travel));
+      const max = Math.max(0, trackNode.scrollWidth - window.innerWidth + 100);
+      trackNode.style.transform = `translate3d(${-progress * max}px, 0, 0)`;
+      if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
+
+      const next = Math.min(steps.length - 1, Math.floor(progress * steps.length));
+      if (next !== activeRef.current) {
+        activeRef.current = next;
+        setActive(next);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <section id="workflow" className="section section--dark workflow">
-      <div className="container">
-        <SectionHeader
-          index="04"
-          label="WORKFLOW / 十步"
-          tone="dark"
-          aside="A WORKFLOW, NOT A LECTURE"
-          title={
-            <>
+    <section
+      id="process"
+      ref={section}
+      className="chapter process"
+      style={{ "--steps": steps.length } as CSSProperties}
+    >
+      <div className="process__sticky">
+        <div className="container process__head">
+          <div className="chapter__meta">
+            <span>04</span>
+            <span>PROCESS</span>
+            <span>TEN MOVES / ONE SCENE</span>
+          </div>
+          <div className="process__head-row">
+            <h2>
               十步，
               <br />
               把一句话推到画面上。
-            </>
-          }
-          intro="不是每次都要从第一步走完。新场景走完整条路径；已有场景只处理受影响的步骤。"
-        />
-
-        <Reveal className="workflow__rail-wrap">
-          <div className="workflow__progress" aria-hidden="true">
-            <span style={{ width: `${(active / (steps.length - 1)) * 100}%` }} />
-          </div>
-          <div
-            className="workflow__rail"
-            role="tablist"
-            aria-label="十步工作流"
-            onKeyDown={onRailKey}
-          >
-            {steps.map((item, index) => (
-              <button
-                key={item.index}
-                id={`step-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={active === index}
-                aria-controls="workflow-detail"
-                tabIndex={active === index ? 0 : -1}
-                className={`workflow-step ${active === index ? "is-active" : ""}`}
-                onClick={() => setActive(index)}
-              >
-                <span className="workflow-step__index">{item.index}</span>
-                <span className="workflow-step__title">{item.title}</span>
-                <span className="workflow-step__en">{item.en}</span>
-              </button>
-            ))}
-          </div>
-        </Reveal>
-
-        <div
-          key={step.index}
-          id="workflow-detail"
-          role="tabpanel"
-          aria-labelledby={`step-${active}`}
-          className="workflow__detail"
-        >
-          <div className="workflow__number" aria-hidden="true">
-            <span>{step.index}</span>
-            <small>STEP</small>
-          </div>
-          <div className="workflow__copy">
-            <span className="workflow__en">{step.en}</span>
-            <h3>{step.title}</h3>
-            <p>{step.body}</p>
-          </div>
-          <div className="workflow__output">
-            <span>这一步留下</span>
-            <strong>{step.output}</strong>
-            <div className="workflow__controls">
-              <button
-                type="button"
-                onClick={() => setActive(Math.max(0, active - 1))}
-                disabled={active === 0}
-              >
-                上一步
-              </button>
-              <button
-                type="button"
-                onClick={() => setActive(Math.min(steps.length - 1, active + 1))}
-                disabled={active === steps.length - 1}
-              >
-                下一步
-              </button>
+            </h2>
+            <p>小改动只走相关步骤。每一步都留下可以检查的输出，而不是把“完成”当成一个形容词。</p>
+            <div className="process__counter" aria-live="polite">
+              <strong>{steps[active].index}</strong>
+              <span>/ 10</span>
             </div>
           </div>
+        </div>
+
+        <div className="process__viewport">
+          <div className="process__track" ref={track}>
+            {steps.map((step, index) => (
+              <article
+                key={step.index}
+                className={`process__step ${index === active ? "is-active" : ""}`}
+              >
+                <div className="process__step-top">
+                  <span>{step.index}</span>
+                  <span>{step.en}</span>
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+                <div className="process__output">
+                  <span>OUTPUT</span>
+                  <strong>{step.output}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="container process__foot">
+          <div className="process__bar">
+            <span ref={bar} />
+          </div>
+          <div className="process__ticks" aria-hidden="true">
+            {steps.map((step) => (
+              <i key={step.index} className={step.index === steps[active].index ? "is-on" : ""} />
+            ))}
+          </div>
+          <span className="process__hint">SCROLL TO ADVANCE</span>
         </div>
       </div>
     </section>

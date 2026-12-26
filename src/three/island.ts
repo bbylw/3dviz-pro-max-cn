@@ -44,10 +44,10 @@ function createTerrain(): THREE.Mesh {
   const positions: number[] = [0, terrainHeight(0, 0), 0];
   const colors: number[] = [];
   const indices: number[] = [];
-  const grass = new THREE.Color("#7c8057");
-  const grassLight = new THREE.Color("#92946a");
-  const earth = new THREE.Color("#9a7958");
-  const edgeEarth = new THREE.Color("#7c624a");
+  const grass = new THREE.Color("#6e7350");
+  const grassLight = new THREE.Color("#858a60");
+  const earth = new THREE.Color("#87694c");
+  const edgeEarth = new THREE.Color("#67513d");
 
   const centerColor = earth.clone().lerp(grass, 0.55);
   colors.push(centerColor.r, centerColor.g, centerColor.b);
@@ -107,12 +107,12 @@ function createTerrain(): THREE.Mesh {
 function createCliff(): THREE.Mesh {
   const segments = 112;
   const levels = [
-    { y: 0.02, radius: 1, color: "#82664c" },
-    { y: -0.16, radius: 1.025, color: "#79634d" },
-    { y: -0.4, radius: 0.91, color: "#6c5a47" },
-    { y: -0.72, radius: 0.66, color: "#574a3c" },
-    { y: -1.06, radius: 0.34, color: "#3f372e" },
-    { y: -1.34, radius: 0.05, color: "#2e2822" },
+    { y: 0.02, radius: 1, color: "#715840" },
+    { y: -0.16, radius: 1.025, color: "#66503b" },
+    { y: -0.4, radius: 0.91, color: "#594837" },
+    { y: -0.72, radius: 0.66, color: "#473a2e" },
+    { y: -1.06, radius: 0.34, color: "#342c24" },
+    { y: -1.34, radius: 0.05, color: "#241f1a" },
   ];
   const positions: number[] = [];
   const colors: number[] = [];
@@ -407,16 +407,16 @@ function makeShadowTexture(): THREE.CanvasTexture {
 function createSurveyRings(): THREE.Group {
   const group = new THREE.Group();
   const material = new THREE.MeshBasicMaterial({
-    color: "#3a3128",
+    color: "#c07a55",
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.34,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
   [
-    { radius: 2.65, y: -1.42, opacity: 0.16 },
-    { radius: 2.92, y: -1.58, opacity: 0.1 },
+    { radius: 2.65, y: -1.42, opacity: 0.34 },
+    { radius: 2.92, y: -1.58, opacity: 0.2 },
   ].forEach((ring) => {
     const mesh = new THREE.Mesh(
       new THREE.RingGeometry(ring.radius, ring.radius + 0.008, 180),
@@ -446,7 +446,7 @@ function createSurveyRings(): THREE.Group {
   tickGeometry.setAttribute("position", new THREE.Float32BufferAttribute(tickPositions, 3));
   const ticks = new THREE.LineSegments(
     tickGeometry,
-    new THREE.LineBasicMaterial({ color: "#3a3128", transparent: true, opacity: 0.28 }),
+    new THREE.LineBasicMaterial({ color: "#c07a55", transparent: true, opacity: 0.42 }),
   );
   group.add(ticks);
   return group;
@@ -485,7 +485,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 80);
@@ -631,7 +631,7 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
       map: makeShadowTexture(),
       transparent: true,
       depthWrite: false,
-      opacity: 0.55,
+      opacity: 0.34,
     }),
   );
   shadow.rotation.x = -Math.PI / 2;
@@ -641,23 +641,26 @@ export function mountIsland(canvas: HTMLCanvasElement, options: IslandOptions): 
   const dust = createDust();
   scene.add(dust);
 
-  const hemisphere = new THREE.HemisphereLight(0xfff1dc, 0x2c231b, 1.4);
+  const hemisphere = new THREE.HemisphereLight(0xfff1e0, 0x1e1712, 1.0);
   scene.add(hemisphere);
-  const key = new THREE.DirectionalLight(0xffd2a1, 2.8);
+  const key = new THREE.DirectionalLight(0xffe2c6, 2.35);
   key.position.set(4.5, 7, 4);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xd9c3a6, 0.72);
+  const fill = new THREE.DirectionalLight(0xd9c3a6, 0.46);
   fill.position.set(-4, 2.4, -3.5);
   scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xff6a36, 1.1);
+  rim.position.set(-5, 3.2, -4.5);
+  scene.add(rim);
   const lanternLight = new THREE.PointLight(0xff984c, 7, 4.5, 2);
   lanternLight.position.set(0.7, 1.15, 0.35);
   scene.add(lanternLight);
 
   const target = new THREE.Vector3(0, -0.08, 0);
-  const defaults = { theta: 0.66, phi: 1.02, radius: 8.35 };
+  const defaults = { theta: 0.66, phi: 1.02, radius: 9.1 };
   let theta = options.reducedMotion ? defaults.theta : 0.36;
   let phi = options.reducedMotion ? defaults.phi : 0.94;
-  let radius = options.reducedMotion ? defaults.radius : 11.2;
+  let radius = options.reducedMotion ? defaults.radius : 11.8;
   let targetTheta = defaults.theta;
   let targetPhi = defaults.phi;
   let targetRadius = defaults.radius;
