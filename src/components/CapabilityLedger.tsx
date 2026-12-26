@@ -38,6 +38,7 @@ const KIT_GROUPS: KitBlueprint["group"][] = ["buildings", "props", "nature", "cr
 
 export default function CapabilityLedger() {
   const [active, setActive] = useState<(typeof capabilityTabs)[number]["id"]>("styles");
+  const [openStyle, setOpenStyle] = useState<string>(namedStyles[0].id);
   const [selectedKind, setSelectedKind] = useState<string>(knowledgeKinds[0].id);
   const current = capabilityTabs.find((tab) => tab.id === active) ?? capabilityTabs[0];
   const plate = plates[current.id];
@@ -228,49 +229,57 @@ export default function CapabilityLedger() {
 
             {current.id === "styles" ? (
               <div className="styles-panel">
-                {namedStyles.map((style, index) => (
-                  <article key={style.id} className="style-board">
-                    <div className="style-board__palette" aria-hidden="true">
-                      {style.swatch.map((hex) => (
-                        <i key={hex} style={{ background: hex }}>
-                          <b style={{ color: inkOn(hex) }}>{hex}</b>
-                        </i>
-                      ))}
-                    </div>
-                    <div className="style-board__content">
-                      <div className="style-board__head">
-                        <span className="style-board__no">
-                          {String(index + 1).padStart(2, "0")}
+                {namedStyles.map((style, index) => {
+                  const open = openStyle === style.id;
+                  return (
+                    <article key={style.id} className={`style-row ${open ? "is-open" : ""}`}>
+                      <button
+                        type="button"
+                        className="style-row__head"
+                        aria-expanded={open}
+                        onClick={() => setOpenStyle(style.id)}
+                      >
+                        <span className="style-row__no">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="style-row__name">
+                          <strong>{style.label}</strong>
+                          <small>{style.en}</small>
                         </span>
-                        <h4>{style.label}</h4>
-                        <small>{style.en}</small>
-                      </div>
-                      <p className="style-board__note">{style.note}</p>
-                      <dl className="style-board__specs">
-                        <div>
-                          <dt>色调映射</dt>
-                          <dd>{style.toneMapping}</dd>
+                        <span className="style-row__chips" aria-hidden="true">
+                          {style.swatch.map((hex) => (
+                            <i key={hex} style={{ background: hex }} />
+                          ))}
+                        </span>
+                      </button>
+                      {open ? (
+                        <div className="style-row__body">
+                          <p>{style.note}</p>
+                          <dl>
+                            <div>
+                              <dt>色调</dt>
+                              <dd>{style.toneMapping}</dd>
+                            </div>
+                            <div>
+                              <dt>曝光</dt>
+                              <dd>{style.exposure}</dd>
+                            </div>
+                            <div>
+                              <dt>FOV</dt>
+                              <dd>{style.fov}</dd>
+                            </div>
+                            <div className="is-wide">
+                              <dt>雾</dt>
+                              <dd>{style.fog}</dd>
+                            </div>
+                            <div className="is-wide">
+                              <dt>后期</dt>
+                              <dd>{style.post}</dd>
+                            </div>
+                          </dl>
                         </div>
-                        <div>
-                          <dt>曝光</dt>
-                          <dd>{style.exposure}</dd>
-                        </div>
-                        <div>
-                          <dt>FOV</dt>
-                          <dd>{style.fov}</dd>
-                        </div>
-                        <div className="is-wide">
-                          <dt>雾</dt>
-                          <dd>{style.fog}</dd>
-                        </div>
-                        <div className="is-wide">
-                          <dt>后期</dt>
-                          <dd>{style.post}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  </article>
-                ))}
+                      ) : null}
+                    </article>
+                  );
+                })}
               </div>
             ) : null}
           </div>
@@ -282,10 +291,4 @@ export default function CapabilityLedger() {
       </div>
     </section>
   );
-}
-
-function inkOn(hex: string) {
-  const n = Number.parseInt(hex.slice(1), 16);
-  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.6 ? "rgba(23, 21, 18, 0.78)" : "rgba(255, 255, 255, 0.9)";
 }
