@@ -166,19 +166,6 @@ pnpm dev        # 打开 /<id>/，例如 http://localhost:4180/heart/
 - 受控的[前后对照运行](https://github.com/viettranx/3dviz-pro-max/blob/main/evals/skill-behavior/before-after-2026-09/README.md)把四轮使用技能的得分记为 19、23、23、25（满分 30），基线为 21。方向真实，差距很薄；每种条件只有一次运行，不能证明技能一定产出更好的场景。
 - [提示画廊](https://github.com/viettranx/3dviz-pro-max/blob/main/docs/prompt-gallery.md)中的建议不是认证输出。失败或跳过的检查是有用信息，必须保持可见。
 
-## 开发这个页面
-
-页面使用 React 19、Three.js 0.188、vite-plus 1.12 与 pnpm 12.31 构建，要求 Node 26 或更新版本（开发兼容 Node 22.18+）。页面包含带 4 套光影预设（含移轴 22° 长焦）与动态水磨坊/瞭望塔/巡游生物的实时 3D 岛屿、18 个知识族与 22 套蓝图档案、可搜索筛选的 24 方向图集、四阶段可交互十步工作流架构图、37 个可运行研究与 21 帧真实 GPU 展示画廊双模式视图、双语提示实验台、真实兼容性矩阵与受控评测面板。
-
-```sh
-pnpm install
-pnpm dev        # 本地开发
-pnpm build      # 类型检查并构建到 dist/
-pnpm preview    # 预览构建结果
-```
-
-页面部署在 GitHub Pages，通过自定义域名 `https://3dviz.ndjp.net/` 访问，构建基址为 `/`。
-
 ## 许可与素材
 
 项目自身的代码、数据与作者创作的媒体以 [MIT 许可](LICENSE) 发布，版权归 2026 Viettranx 所有。第三方素材保留各自条款，不在这项授权范围内：
